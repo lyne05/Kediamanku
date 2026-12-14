@@ -1,0 +1,405 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {projects} from '../../data/projects';
+export function getStaticPaths(){return projects.map(project=>({params:{slug:project.slug},props:{project}}));}
+const {project:p}=Astro.props;
+const isVillas=p.slug==='the-villas-moi';
+const isPondok=p.slug==='pondok-indah-residence';
+const isWesling=p.slug==='apartemen-wesling-kedoya';
+const isLyndon=p.slug==='lyndon-navapark-bsd';
+const isLexington=p.slug==='lexington-residence';
+const isDpr=p.slug==='dpr-ri';
+const isKingland=p.slug==='kingland-avenue';
+const isKemang=p.slug==='kemang-village-the-cosmopolitan';
+const kemangComparisons=[
+ {title:'Kamar mandi · aksen hijau',photos:[[4,'Before'],[2,'Konsep'],[6,'After']]},
+ {title:'Kamar mandi · aksen biru',photos:[[7,'Before'],[5,'Konsep'],[3,'After']]},
+ {title:'Dapur & area masuk',photos:[[9,'Before'],[8,'Konsep'],[10,'After']]},
+ {title:'Ruang utama & kitchen island',photos:[[13,'Before'],[14,'Konsep'],[17,'After']]},
+ {title:'Dapur · sudut menghadap jendela',photos:[[16,'Before'],[15,'Konsep'],[18,'After']]},
+ {title:'Detail kitchen set',photos:[[11,'Konsep'],[12,'After']]}
+];
+const usesGalleryLayout=isLyndon||isWesling||isPondok||isKemang||isVillas||isLexington||isDpr||isKingland;
+const kinglandComparisons=[
+ {title:'Area makan',photos:[{n:4,label:'Before · Area makan',alt:'Area makan Kingland Avenue sebelum penataan'},{n:3,label:'Before · Area makan',alt:'Penataan awal area makan Kingland Avenue dengan meja dan panel dinding'},{n:2,label:'After · Area makan',alt:'Area makan Kingland Avenue setelah penataan dengan meja bundar kayu, kursi anyaman, dan cermin'}]},
+ {title:'Ruang utama & mezzanine',photos:[{n:5,label:'Before · Ruang utama',alt:'Ruang utama Kingland Avenue sebelum penataan'},{n:1,label:'After · Ruang utama & mezzanine',alt:'Ruang utama Kingland Avenue setelah penataan dengan tangga, mezzanine, dan console kayu'}]}
+];
+const villaParagraphs=isVillas?p.story.filter(block=>block.type==='paragraph') as {type:'paragraph';text:string}[]:[];
+const villaProgress=isLyndon?[
+ [6,'Koordinasi pekerjaan di lokasi'],[5,'Persiapan area dan jalur plumbing'],[2,'Pemasangan pipa'],[4,'Pengerjaan plafon'],[1,'Pemasangan kabinet dan laci']
+].map(([n,alt])=>({type:'image',src:'/images/projects/lyndon-navapark/photo-'+n+'.jpeg',alt:String(alt)})):isWesling?[
+ [6,'Koordinasi dan pemeriksaan di lokasi'],[2,'Proses instalasi listrik'],[1,'Perakitan kitchen set'],[4,'Pemasangan kabinet dan rak'],[3,'Penyelesaian kabinet dan permukaan bermotif batu']
+].map(([n,alt])=>({type:'image',src:'/images/projects/wesling/photo-'+n+'.jpeg',alt:String(alt)})):isPondok?[
+ [3,'Persiapan pengecatan dinding'],[4,'Pengukuran dan pemeriksaan detail ruang'],[7,'Persiapan instalasi pencahayaan'],[2,'Pemasangan panel dan kabinet'],[5,'Penyelesaian kitchen set']
+].map(([n,alt])=>({type:'image',src:'/images/projects/pondok-indah/photo-'+n+'.jpeg',alt:String(alt)})):isDpr?[{type:'image',src:'/images/projects/dpr-ri/progress.jpg',alt:'Pemasangan panel dinding dan pencahayaan'}]:isLexington?[
+ [6,'Persiapan jalur instalasi'],[8,'Pemasangan pintu geser'],[1,'Instalasi di dalam kabinet'],[2,'Perakitan modul kabinet'],[3,'Penyelesaian panel dan detail']
+].map(([n,alt])=>({type:'image',src:'/images/projects/lexington/lexington-'+String(n).padStart(2,'0')+'.jpg',alt:String(alt)})):isVillas?p.story.filter(block=>block.type==='image') as {type:'image';src:string;alt:string}[]:[];
+const finishedPhotos=isWesling?[
+ {src:'/images/projects/wesling/photo-5.jpeg',alt:'Kabinet bertekstur vertikal dengan permukaan bermotif batu di Apartemen Wesling',caption:'Detail kabinet & permukaan bermotif batu'},
+ {src:'/images/projects/wesling/photo-8.jpeg',alt:'Sudut duduk Apartemen Wesling dengan bantal putih dan tirai horizontal',caption:'Sudut duduk & cahaya alami'}
+]:isPondok?[
+ {src:'/images/projects/pondok-indah/photo-6.jpeg',alt:'Area makan Pondok Indah Residence dengan meja kayu dan lampu gantung',caption:'Area makan & pencahayaan hangat'}
+]:isDpr?[
+ {src:'/images/projects/dpr-ri/panels.jpg',alt:'Proses pemasangan panel kayu vertikal',caption:'Detail panel kayu vertikal'},
+ {src:'/images/projects/dpr-ri/progress.jpg',alt:'Pemasangan panel dinding dan pencahayaan',caption:'Pemasangan panel & pencahayaan'},
+ {src:'/images/projects/dpr-ri/lighting.jpg',alt:'Panel bercahaya Komisi IV DPR-RI dalam proses pengerjaan',caption:'Panel dinding & pencahayaan hangat'}
+]:isLexington?[
+ {src:'/images/projects/lexington/lexington-07.jpg',alt:'Kabinet berwarna biru keabuan',caption:'Kabinet berwarna biru keabuan'},
+ {src:'/images/projects/lexington/lexington-04.jpg',alt:'Kabinet dengan rak terbuka dan pencahayaan hangat',caption:'Rak terbuka & pencahayaan hangat'}
+]:[
+ {src:'/images/projects/the-villas/the-villas-08.jpg',alt:'Kabinet hitam dan island batu',caption:'Kabinet hitam & island batu'},
+ {src:'/images/projects/the-villas/the-villas-01.jpg',alt:'Detail island batu bermotif',caption:'Detail island batu'},
+ {src:'/images/projects/the-villas/the-villas-09.jpg',alt:'Kamar mandi minimalis',caption:'Kamar mandi minimalis'}
+];
+---
+<BaseLayout title={p.title+' — Kediamanku'}>
+{usesGalleryLayout?<article class:list={["villa-project container",isLexington&&"lexington-project",isDpr&&"dpr-project",(isKingland||isKemang)&&"kingland-project",isKemang&&"kemang-project"]}>
+  <section class="villa-overview" data-page-reveal>
+    <div class="villa-overview-copy">
+      <header><a class="eyebrow" href="/projects/">OUR PROJECTS</a><h1>{p.title}</h1><p class="villa-meta">{p.meta}</p><p class="villa-location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>{p.location}</p></header>
+      <p class="villa-story-paragraph">{(isLyndon||isPondok||isWesling)?p.story.filter(block=>block.type==='paragraph').map(block=>block.text).join(' '):isKemang?'Penataan interior Kemang Village memadukan kitchen set biru tua, permukaan putih, dan detail kayu yang hangat. Dokumentasi berikut menampilkan kondisi awal, gambar konsep, dan hasil pengerjaan dapur serta kamar mandi, dilengkapi sudut ruang keluarga.':isKingland?'Penataan interior Kingland Avenue menghadirkan area makan dan ruang utama yang saling terhubung. Material bernuansa kayu, panel dinding, serta tangga dan mezzanine membentuk interior apartemen yang tertata. Dokumentasi berikut memperlihatkan kondisi ruang sebelum dan setelah penataan.':isDpr?'Pada proyek ini, penataan interior Komisi IV DPR-RI berfokus pada panel dinding dan pencahayaan yang membentuk karakter ruang. Kami memadukan panel kayu vertikal, permukaan bermotif batu, dan cahaya hangat untuk menghadirkan komposisi yang rapi dan berwibawa. Dokumentasi ini memperlihatkan proses pemasangan hingga penyempurnaan detail di lapangan.':isLexington?'Pada proyek ini, klien menginginkan penyimpanan yang tertata tanpa menghilangkan kehangatan ruang. Kami memadukan kabinet built-in biru keabuan, rak bercahaya hangat, dan pintu geser kayu. Dari pemasangan material hingga detail akhir, setiap elemen ditata agar ruang terasa rapi, nyaman, dan menyatu dengan keseharian penghuni.':'Pada proyek ini, klien menginginkan dapur dan kamar mandi yang fungsional dengan karakter material yang kuat. Kami memadukan kabinet hitam dan countertop batu bermotif di dapur, serta batu abu-abu dan bidang kaca di kamar mandi untuk menghadirkan ruang yang elegan sekaligus nyaman digunakan. Dari pemasangan material hingga detail akhir, setiap elemen ditata agar ruang terasa rapi, nyaman, dan menyatu dengan keseharian penghuni.'}</p>
+    </div>
+    <figure class="villa-thumbnail"><img src={'/images/'+p.image} style={isLyndon?"object-position:center 30%":undefined} alt={isLyndon?"Persiapan material lantai Lyndon Navapark BSD":isWesling?"Interior Apartemen Wesling dengan pintu geser dan pencahayaan hangat":isPondok?"Ruang keluarga Pondok Indah Residence dengan sofa dan aksen dinding biru":isKemang?"Ruang keluarga Kemang Village dengan sofa biru dan pencahayaan hangat":isKingland?"Interior Kingland Avenue dengan tangga dan mezzanine":isDpr?"Panel dinding Komisi IV DPR-RI":isLexington?"Interior Lexington Residence dengan kabinet dan rak bercahaya":"Interior The Villas di Apartemen Kelapa Gading Square"} width="720" height="720" fetchpriority="high"/><figcaption>{isLyndon?"Persiapan material lantai":isWesling?"Interior & pencahayaan hangat":isPondok?"Ruang keluarga":isKemang?"Ruang keluarga":isKingland?"Ruang utama & mezzanine":isDpr?"Panel dinding & pencahayaan":isLexington?"Kabinet & pencahayaan":"Tampilan dapur"}</figcaption></figure>
+  </section>
+  {!isDpr&&!isKingland&&!isKemang&&<section class="villa-progress-section" data-page-reveal>
+    {isDpr?<div class="villa-results villa-progress-gallery"><div class="villa-progress-row">{villaProgress.map(photo=><figure class="villa-final-photo"><div class="villa-final-image"><img src={photo.src} alt={photo.alt} loading="lazy"/></div><figcaption>{photo.alt}</figcaption></figure>)}</div></div>:<>    <div class="villa-progress-gallery" tabindex="0" role="region" aria-label={"Galeri foto work in progress "+p.title}><div class="villa-progress-row">{villaProgress.map((block,i)=><figure class="villa-progress-photo"><div class="villa-progress-image"><img src={block.src} alt={block.alt} loading="lazy"/></div><figcaption>{block.alt.replace(/\s*(The Villas|Lexington Residence|Lexington)/gi, "")}</figcaption></figure>)}</div></div></>}
+    <div class="villa-progress-copy"><span class="eyebrow">01 / Work in progress</span><h2>From preparation<br/>to the final detail.</h2></div>
+  </section>}
+  {isKemang?<section class="kingland-before-after" aria-labelledby="kemang-before-after-title">
+ <div class="villa-result-intro" data-page-reveal><div><span class="eyebrow">Before and After</span><h2 id="kemang-before-after-title">From concept to a space of your own.</h2></div></div>
+ {kemangComparisons.map((comparison,index)=><section class="kingland-comparison" aria-labelledby={'kemang-area-'+index}>
+ <header class="kingland-area-heading" data-page-reveal><h3 id={'kemang-area-'+index}>{comparison.title}</h3></header>
+ <div class="villa-results villa-progress-gallery" tabindex="0" role="region" aria-label={comparison.title+' Kemang Village'}><div class="villa-progress-row">
+ {comparison.photos.map(([n,label])=><figure class="villa-final-photo"><div class="villa-final-image"><img src={'/images/projects/kemang-village/photo-'+n+'.jpeg'} alt={label+' — '+comparison.title+' Kemang Village'} loading="lazy"/></div><figcaption>{label}</figcaption></figure>)}
+ </div></div></section>)}
+ </section>:isKingland?<section class="kingland-before-after" aria-labelledby="kingland-before-after-title">
+  <div class="villa-result-intro" data-page-reveal><div><span class="eyebrow">Before and After</span><h2 id="kingland-before-after-title">A new perspective on everyday living.</h2></div></div>
+  <div class="kingland-videos" aria-label="Video Before and After Kingland Avenue">{[3,2,1].map(n=><figure><video width={n===2?1288:1080} height={n===1?1660:n===2?1872:1924} controls controlslist="nofullscreen" disablepictureinpicture playsinline preload="metadata" aria-label={(n===1?'After':'Before')+' — video Kingland Avenue '+n}><source src={"/videos/projects/kingland-avenue/video-"+n+(n===1?"-hd.mp4":"-hd-v2.mp4")} type="video/mp4"/>Browser Anda tidak mendukung pemutaran video.</video><figcaption>{n===1?'After':'Before'}</figcaption></figure>)}</div>
+  <div class="kingland-headboard"><div class="villa-results villa-progress-gallery" tabindex="0" role="region" aria-label="Minimalist headboard"><div class="villa-progress-row">{[{name:"headboard",alt:"Minimalist headboard kayu dengan lampu padam"},{name:"headboard-lit",alt:"Minimalist headboard dengan pencahayaan hangat menyala"}].map(photo=><figure class="villa-final-photo"><div class="villa-final-image"><img src={"/images/projects/kingland-avenue/"+photo.name+".jpeg"} alt={photo.alt} loading="lazy"/></div><figcaption>Minimalist headboard</figcaption></figure>)}</div></div></div>
+  {kinglandComparisons.map((comparison,index)=><section class:list={["kingland-comparison",index===1&&"kingland-main-room"]} aria-labelledby={'kingland-area-'+index}>
+   <header class="kingland-area-heading" data-page-reveal><h3 id={'kingland-area-'+index}>{comparison.title}</h3></header>
+   <div class="villa-results villa-progress-gallery" tabindex="0" role="region" aria-label={'Before and After '+comparison.title+' Kingland Avenue'}><div class="villa-progress-row">
+   {comparison.photos.map(photo=><figure class:list={["villa-final-photo",photo.n===1&&"kingland-after",photo.n===5&&"kingland-before"]}><div class="villa-final-image"><img src={'/images/projects/kingland-avenue/photo-'+photo.n+'.jpeg'} alt={photo.alt} loading="lazy"/></div><figcaption>{photo.label}</figcaption></figure>)}
+   </div></div>
+  </section>)}
+  </section>:isLyndon?null:<>
+  <div class="villa-result-intro" data-page-reveal><div><span class="eyebrow">{isDpr?"Project gallery":"02 / The finished space"}</span><h2>{isDpr?<>Materials taking shape,<br/>details coming together.</>:<>Distinctive materials,<br/>a cohesive space.</>}</h2></div></div>
+  <section class="villa-results villa-progress-gallery" tabindex="0" role="region" aria-label={"Hasil akhir proyek "+p.title}><div class="villa-progress-row">
+    {finishedPhotos.map(photo=><figure class="villa-final-photo"><div class="villa-final-image"><img src={photo.src} alt={photo.alt} loading="lazy"/></div><figcaption>{photo.caption}</figcaption></figure>)}
+  </div></section>
+  </>}
+  <a class="text-link villa-back-link" href="/projects/">Lihat semua proyek</a>
+</article>:<article class="project-detail container"><header><a class="eyebrow" href="/projects/">OUR PROJECTS</a><h1>{p.title}</h1><p>{p.meta} · {p.location}</p></header><figure data-page-reveal><img src={'/images/'+p.image} alt={'Ilustrasi proyek '+p.title} fetchpriority="high"/></figure><section class="project-detail-copy" data-page-reveal><h2>Interior dan lingkup pekerjaan</h2><div>{p.story.map(block=>block.type==='image'?<figure class="project-progress-image"><img src={block.src} alt={block.alt} loading="lazy"/></figure>:<p>{block.text}</p>)}<p class="project-detail-note">Arsitektur / pekerjaan build: {p.architecture}</p><a class="text-link" href="/projects/">Kembali ke projects</a></div></section></article>}
+</BaseLayout>
+<style>
+.villa-project{padding-block:58px 84px;max-width:1100px}.villa-overview{display:grid;grid-template-columns:1fr .92fr;gap:70px;align-items:center}.villa-overview-copy header{margin:0 0 30px}.villa-overview h1{font-size:clamp(38px,4vw,58px);line-height:1.1;margin:8px 0 8px;font-weight:700}.villa-meta{margin:0;color:#607684;font-size:14px}.villa-location{display:flex;align-items:center;gap:9px;margin:8px 0 0;color:#607684;font-size:13px;line-height:1.5}.villa-location svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;flex:none}.villa-location svg circle{fill:currentColor;stroke:none}.villa-story-paragraph,.villa-progress-copy p{font-size:15px;line-height:1.9;color:#607684}.villa-thumbnail{height:330px;margin:0;background:#e9edf0;display:grid;place-items:center;overflow:hidden}.villa-thumbnail img{width:100%;height:100%;object-fit:contain;background:#e9edf0}.villa-progress-section{display:grid;grid-template-columns:.78fr 1fr;gap:40px;align-items:center;margin-top:72px}.villa-stack{min-width:0;touch-action:pan-y}.villa-stack-cards{position:relative;aspect-ratio:9/13;max-height:460px;perspective:1200px}.villa-stack-card{position:absolute;inset:0;margin:0!important;overflow:hidden;border-radius:2px;box-shadow:0 12px 35px #17273526;transition:transform .62s cubic-bezier(.22,1,.36,1),opacity .42s ease,filter .62s ease,z-index 0s .2s;transform-origin:center center;opacity:0;pointer-events:none;backface-visibility:hidden}.villa-stack-card img{width:100%;height:100%;object-fit:contain!important;background:#f1f1ef}.villa-stack-card.is-front{z-index:3;opacity:1;pointer-events:auto;transform:translate3d(0,0,0) scale(1) rotateY(0);transition-delay:0s}.villa-stack-card.is-back{z-index:2;opacity:1;transform:translate3d(8px,9px,-12px) scale(.975) rotateY(-2deg);filter:brightness(.94);transition-delay:0s}.villa-stack-card.is-deeper{z-index:1;opacity:.72;transform:translate3d(15px,16px,-24px) scale(.95) rotateY(-4deg);filter:brightness(.86);transition-delay:0s}.villa-stack-card.is-going-back{z-index:1;opacity:.75;transform:translate3d(13px,14px,-22px) scale(.95) rotateY(4deg);filter:brightness(.85)}.villa-stack-card.is-coming-front{z-index:4;opacity:1;transform:translate3d(0,0,12px) scale(1) rotateY(0);filter:brightness(1)}.villa-stack-controls{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:14px;color:#607684;font-size:12px;letter-spacing:.08em}.villa-stack-controls button,.villa-stack-next{width:36px;height:36px;border:1px solid #ccd4d8;border-radius:50%;background:#fff;color:#263e4d;font-size:23px;line-height:1;cursor:pointer}.villa-stack-controls button:hover,.villa-stack-next:hover{background:#263e4d;color:white}.villa-progress-section .villa-stack{max-width:320px;width:100%;margin-inline:auto}.villa-progress-copy h2{margin:0 0 22px}.villa-progress-copy p{margin:0}.villa-result-paragraph{max-width:780px;margin:64px auto 30px}.villa-results{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}.villa-finish-stack{width:min(100%,320px);margin-inline:auto}.villa-finish-stack .villa-stack-cards{aspect-ratio:9/13;max-height:460px}.villa-finish-stack .villa-stack-card img,.villa-result-bath img{object-fit:contain!important;background:#f1f1ef}.villa-stack-next{position:absolute;z-index:5;right:12px;bottom:12px;box-shadow:0 3px 12px #0002}.villa-result-bath{position:relative;aspect-ratio:9/13;width:min(100%,320px);max-height:460px;margin:0 auto!important;overflow:hidden;box-shadow:0 12px 35px #17273524;background:#f1f1ef}.villa-back-link{display:block;width:fit-content;margin:42px 0 0;text-align:left}
+@media(max-width:767px){.villa-project{padding-block:38px 58px}.villa-overview,.villa-progress-section{grid-template-columns:1fr;gap:18px}.villa-overview-copy header{margin-bottom:22px}.villa-thumbnail{height:280px}.villa-progress-section{margin-top:42px}.villa-stack-cards{width:min(100%,340px);margin:auto;aspect-ratio:9/13;max-height:460px}.villa-progress-copy{grid-row:1}.villa-result-paragraph{margin:42px auto 24px}.villa-results{gap:8px}.villa-finish-stack,.villa-result-bath{width:min(100%,320px);max-height:460px}.villa-stack-next{right:7px;bottom:7px;width:32px;height:32px}.villa-back-link{margin-top:32px}}
+
+/* The Villas: measured editorial rhythm using the site's existing blue palette. */
+.villa-project{max-width:1160px;padding-block:56px 80px;color:var(--forest)}
+.villa-overview{grid-template-columns:1fr .9fr;gap:clamp(32px,6vw,88px);align-items:center}
+.villa-overview h1{letter-spacing:-.045em;font-weight:600;color:var(--forest);margin:20px 0}
+.villa-meta{font-size:12px;letter-spacing:.03em}.villa-meta span{padding-inline:8px;color:#a8bdcb}
+.villa-overview-copy header{margin-bottom:32px}.villa-location{margin-top:16px}
+.villa-story-paragraph,.villa-progress-copy p{max-width:54ch;font-size:15px;line-height:1.9}
+.villa-thumbnail{height:auto;position:relative;display:block;background:#e7eef3}
+.villa-thumbnail img{width:100%;height:auto;max-height:none;aspect-ratio:9/13;object-fit:contain;background:#e7eef3}
+.villa-thumbnail figcaption{padding:13px 18px;font-size:10px;letter-spacing:.12em;color:#607684;border-bottom:1px solid #d4dfe5}
+.villa-progress-section{grid-template-columns:.9fr 1fr;gap:clamp(36px,8vw,112px);margin-top:88px;padding-top:64px;border-top:1px solid #d4dfe5}
+.villa-progress-section .villa-stack{max-width:360px}.villa-stack-cards{aspect-ratio:9/16;max-height:none}
+.villa-stack-card img{object-fit:contain!important;background:#e7eef3}.villa-stack-card{box-shadow:0 8px 24px #294e6514}
+.villa-progress-copy h2,.villa-result-intro h2{font-size:clamp(27px,2.6vw,38px);line-height:1.3;font-weight:500;letter-spacing:-.025em;margin:20px 0 24px;color:var(--forest)}
+.villa-materials{display:grid;gap:10px;margin-top:28px;padding-top:22px;border-top:1px solid #d4dfe5;color:#607684;font-size:12px}.villa-materials span:before{content:'—';margin-right:12px;color:#8198a5}
+.villa-stack-controls{margin-top:26px;gap:24px}.villa-stack-controls button{width:44px;height:44px;background:transparent}.villa-photo-caption{font-size:11px;color:#607684;text-align:center;line-height:1.6;margin:14px 0 0;min-height:36px}
+.villa-result-intro{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:76px;padding-top:56px;border-top:1px solid #d4dfe5;align-items:start}.villa-result-paragraph{margin:0;max-width:54ch}.villa-result-intro h2{margin-bottom:0}
+.villa-results{margin-top:36px;gap:48px;align-items:start}.villa-finish-stack,.villa-result-bath{width:100%;max-height:none}.villa-finish-stack .villa-stack-cards{aspect-ratio:9/16;max-height:none}.villa-result-bath{aspect-ratio:auto;overflow:visible;box-shadow:none;background:transparent}.villa-result-bath img{width:100%;height:auto;aspect-ratio:9/16;object-fit:contain!important;background:#e7eef3}.villa-result-bath figcaption{font-size:11px;color:#607684;margin-top:26px;text-align:center;padding-top:12px}
+.villa-back-link{border-top:1px solid #d4dfe5;padding-top:28px;margin-top:52px;width:100%;font-size:13px}
+@media(max-width:767px){.villa-project{padding-block:32px 52px}.villa-overview,.villa-progress-section,.villa-result-intro,.villa-results{grid-template-columns:1fr;gap:28px}.villa-overview h1{font-size:40px}.villa-overview-copy header{margin-bottom:24px}.villa-thumbnail{height:auto}.villa-thumbnail img{aspect-ratio:9/13}.villa-progress-section{margin-top:48px;padding-top:36px}.villa-progress-copy{grid-row:1}.villa-progress-section .villa-stack{max-width:100%}.villa-stack-cards{width:100%;max-height:none}.villa-result-intro{margin-top:44px;padding-top:36px;gap:20px}.villa-results{margin-top:28px;gap:36px}.villa-result-paragraph{margin:0}.villa-finish-stack,.villa-result-bath{max-height:none}.villa-stack-card.is-back{transform:translate3d(4px,6px,-12px) scale(.975)}.villa-stack-card.is-deeper{transform:translate3d(7px,10px,-24px) scale(.95)}.villa-result-bath figcaption{margin-top:14px}.villa-back-link{margin-top:36px}}
+@media(prefers-reduced-motion:reduce){.villa-stack-card{transition:none}}
+
+
+.villa-thumbnail img{aspect-ratio:1;object-fit:cover;object-position:center}
+.villa-progress-copy h2,.villa-result-intro h2{font-weight:700}
+.villa-progress-section{position:relative;isolation:isolate;padding-block:56px;border-top:0}
+.villa-progress-section::before{content:'';position:absolute;z-index:-1;inset:0 calc((min(1160px,100vw - var(--gutter)*2) - 100vw)/2);background:linear-gradient(180deg,#fff 0%,#e3ebf0 22%,#e3ebf0 78%,#fff 100%);pointer-events:none}
+.villa-photo-caption{margin-top:22px;min-height:0}.villa-stack-controls{margin-top:14px}
+.villa-finish-stack,.villa-result-bath{width:min(100%,320px)}
+.villa-results{gap:32px;max-width:800px;margin-inline:auto}
+.villa-result-bath figcaption{margin-top:22px;padding-top:0;line-height:1.6}
+@media(max-width:767px){.villa-progress-section{padding-block:36px}.villa-thumbnail img{aspect-ratio:1}.villa-results{gap:32px}.villa-finish-stack,.villa-result-bath{width:min(100%,280px)}}
+
+.villa-overview{grid-template-columns:1fr 1fr;gap:36px}
+.villa-thumbnail{background:transparent;overflow:visible}.villa-thumbnail img{display:block;width:100%;height:auto!important;max-height:none!important;aspect-ratio:1!important;object-fit:cover!important}.villa-thumbnail figcaption{background:transparent;padding:12px 0;border:0;text-align:center}
+.villa-progress-section{grid-template-columns:1fr 1fr;gap:36px}.villa-progress-section .villa-stack{margin-left:auto;margin-right:0}.villa-progress-copy p+p{margin-top:18px}
+.villa-result-intro{border:0;padding-top:0;gap:36px;margin-top:48px}
+.villa-results{grid-template-columns:repeat(3,minmax(0,1fr));max-width:100%;gap:24px;margin-top:28px}
+.villa-final-photo{margin:0;min-width:0}.villa-final-photo img{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}.villa-final-photo figcaption{font-size:11px;color:#607684;text-align:center;margin-top:14px;line-height:1.6}
+@media(max-width:767px){.villa-overview,.villa-progress-section,.villa-result-intro{grid-template-columns:1fr;gap:18px}.villa-overview-copy header{margin-bottom:18px}.villa-overview-copy>.villa-story-paragraph{margin-bottom:0}.villa-progress-section .villa-stack{margin-inline:auto}.villa-results{grid-template-columns:1fr;gap:28px}.villa-final-photo{width:min(100%,280px);margin-inline:auto}.villa-result-intro{margin-top:32px;gap:14px}}
+
+/* Spacing and staggered final photographs. */
+.villa-project{padding-top:16px}
+.villa-progress-section{gap:112px}
+.villa-results{max-width:1040px;gap:64px;justify-items:center}
+.villa-final-photo{width:100%;max-width:280px}
+.villa-results.is-visible .villa-final-photo{animation:villa-photo-enter .8s cubic-bezier(.22,1,.36,1) both}
+.villa-results.is-visible .villa-final-photo:nth-child(2){animation-delay:.22s}
+.villa-results.is-visible .villa-final-photo:nth-child(3){animation-delay:.44s}
+@keyframes villa-photo-enter{from{opacity:0;transform:translate3d(-24px,18px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(max-width:1000px) and (min-width:768px){.villa-progress-section{gap:72px}.villa-results{gap:36px}}
+@media(max-width:767px){.villa-project{padding-top:12px}.villa-progress-section{gap:28px}.villa-results{gap:36px}.villa-final-photo{max-width:250px}}
+@media(prefers-reduced-motion:reduce){.villa-results.is-visible .villa-final-photo{animation:none}}
+
+.villa-overview{min-height:calc(100svh - 114px);align-items:center}
+.villa-overview-copy{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.villa-thumbnail{width:min(100%,calc(100svh - 160px));justify-self:end;align-self:center}
+.villa-progress-section{grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:112px;padding-inline:32px}
+.villa-progress-section .villa-stack{margin-inline:0}
+@media(max-width:1000px) and (min-width:768px){.villa-progress-section{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:64px;padding-inline:16px}}
+@media(max-width:767px){.villa-overview{min-height:0}.villa-overview-copy{align-self:auto}.villa-thumbnail{width:min(100%,calc(100svh - 140px));justify-self:center}.villa-progress-section{grid-template-columns:1fr;gap:28px;padding-inline:0}.villa-progress-section .villa-stack{margin-inline:auto}}
+
+.villa-overview{gap:24px}
+.villa-overview-copy>.villa-story-paragraph{max-width:54ch}
+.villa-thumbnail{justify-self:start}
+@media(max-width:767px){.villa-overview{gap:18px}.villa-thumbnail{justify-self:center}}
+
+/* Balance the hero around its center and widen the project narratives. */
+.villa-overview{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;max-width:1080px;margin-inline:auto}
+.villa-overview-copy{justify-self:end;width:100%;max-width:490px}
+.villa-thumbnail{justify-self:start}
+.villa-progress-copy p{max-width:none}
+.villa-result-intro{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px}
+.villa-result-paragraph{max-width:none}
+@media(max-width:1000px) and (min-width:768px){.villa-overview{gap:36px}}
+@media(max-width:767px){.villa-overview,.villa-result-intro{grid-template-columns:1fr;gap:18px}.villa-overview-copy{max-width:none;justify-self:stretch}.villa-thumbnail{justify-self:center}.villa-result-intro{gap:14px}}
+
+.villa-result-paragraph{width:100%;max-width:none;justify-self:stretch}
+@media(min-width:1081px){.villa-overview{grid-template-columns:minmax(0,var(--villa-copy-width,1fr)) minmax(0,1fr)}}
+@media(max-width:767px){.villa-result-paragraph{max-width:none}}
+
+@media(min-width:1081px){
+.villa-overview{max-width:none;margin-inline:32px 0;grid-template-columns:minmax(0,var(--villa-hero-column,520px)) minmax(0,1fr);gap:48px}
+.villa-overview-copy{max-width:none;justify-self:stretch}
+.villa-thumbnail{justify-self:start}
+}
+.villa-project{container-type:inline-size}
+.villa-results{grid-template-columns:repeat(3,minmax(0,280px));justify-content:space-between;justify-items:stretch}
+.villa-result-paragraph{padding-right:max(0px,calc((100cqw - 1040px)/2))}
+@media(max-width:767px){.villa-results{grid-template-columns:1fr;justify-items:center}.villa-result-paragraph{padding-right:0}}
+
+/* Align the bottoms of the finished-space heading and description. */
+.villa-result-intro{align-items:end}
+.villa-result-intro h2,.villa-result-paragraph{margin-bottom:0}
+.villa-progress-section{margin-top:32px;padding-top:36px}
+@media(min-width:768px){.villa-overview{min-height:calc(100svh - 170px)}}
+@media(max-width:767px){.villa-progress-section{margin-top:28px;padding-top:28px}}
+
+/* Staggered progress gallery; retain the existing 360px, 9:16 photo frames. */
+.villa-progress-section{display:flex;flex-direction:column;align-items:stretch;gap:36px}
+.villa-progress-copy{order:-1;max-width:760px}
+.villa-progress-gallery{overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#afc1cd transparent;padding-bottom:18px}
+.villa-progress-gallery:focus-visible{outline:2px solid #8ba9bd;outline-offset:6px}
+.villa-progress-row{display:flex;align-items:flex-start;gap:24px;width:max-content}
+.villa-progress-photo{flex:0 0 360px;width:360px;margin:0!important}
+.villa-progress-photo:nth-child(even){padding-top:40px}
+.villa-progress-image{width:100%;aspect-ratio:9/16;overflow:hidden;border-radius:2px;background:#f1f1ef}
+.villa-progress-image img{display:block;width:100%;height:100%;object-fit:contain!important}
+.villa-progress-photo figcaption{font-size:11px;line-height:1.6;color:#607684;margin-top:14px}
+@media(min-width:768px) and (max-width:1000px){.villa-progress-photo{width:300px;flex-basis:300px}}
+@media(max-width:767px){.villa-progress-row{width:100%;display:grid;grid-template-columns:1fr;gap:28px}.villa-progress-photo{width:100%}.villa-progress-photo:nth-child(even){padding-top:0}}
+
+/* Both galleries share the alternating editorial rhythm. */
+.villa-results.villa-progress-gallery{display:block;max-width:none;margin-top:36px;padding-bottom:18px}
+.villa-progress-photo,.villa-results .villa-final-photo{width:320px;flex:0 0 320px;max-width:none;margin:0!important}
+.villa-progress-photo:nth-child(3n+2),.villa-results .villa-final-photo:nth-child(3n+2){width:280px;flex-basis:280px}
+.villa-progress-photo:nth-child(3n),.villa-results .villa-final-photo:nth-child(3n){width:340px;flex-basis:340px}
+.villa-results .villa-final-photo:nth-child(even){padding-top:40px}
+.villa-results .villa-final-photo img{display:block;aspect-ratio:9/16;object-fit:contain;border-radius:2px;background:#f1f1ef}
+.villa-results .villa-final-photo figcaption{text-align:left}
+.villa-photo-pending{opacity:0;transform:translate3d(-24px,18px,0)}
+.villa-progress-photo.villa-photo-visible,.villa-final-photo.villa-photo-visible,.kingland-videos figure.villa-photo-visible{opacity:1;transform:none;transition:opacity .8s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1);transition-delay:var(--photo-delay,0ms)}
+@media(max-width:767px){.villa-progress-photo,.villa-results .villa-final-photo,.villa-progress-photo:nth-child(n),.villa-results .villa-final-photo:nth-child(n){width:min(100%,320px);justify-self:center;padding-top:0}.villa-progress-photo:nth-child(3n+2),.villa-results .villa-final-photo:nth-child(3n+2){width:min(100%,280px)}}
+@media(prefers-reduced-motion:reduce){.villa-photo-pending{opacity:1;transform:none}.villa-progress-photo.villa-photo-visible,.villa-final-photo.villa-photo-visible{transition:none}}
+
+.villa-results .villa-progress-row{margin-inline:auto}
+.villa-progress-section .villa-progress-gallery{overflow:hidden;padding-bottom:0}
+.villa-progress-section .villa-progress-row{width:100%;gap:12px;align-items:stretch;height:500px}
+.villa-progress-section .villa-progress-photo:nth-child(n){width:auto;min-width:0;flex:1 1 0;padding:0;max-width:none;transition:flex-grow 1.2s cubic-bezier(.22,1,.36,1)}
+.villa-progress-section .villa-progress-photo.is-expanded{flex-grow:4.5}
+.villa-progress-section .villa-progress-image{height:100%;aspect-ratio:auto;border-radius:16px}
+.villa-progress-section .villa-progress-image img{object-fit:cover!important;object-position:center}
+.villa-progress-section .villa-progress-photo figcaption{display:none}
+@media(max-width:767px){.villa-progress-section .villa-progress-row{display:flex;height:360px;gap:6px}.villa-progress-section .villa-progress-image{border-radius:10px}.villa-progress-section .villa-progress-photo.is-expanded{flex-grow:7}}
+@media(prefers-reduced-motion:reduce){.villa-progress-section .villa-progress-photo:nth-child(n){transition:none}}
+
+/* Keep each source photograph at its portrait size; narrow panels only reveal a slice. */
+.villa-progress-section .villa-progress-row{--progress-photo-width:320px;height:calc(var(--progress-photo-width)*16/9)}
+.villa-progress-section .villa-progress-photo:nth-child(n){flex:1 1 0;overflow:hidden;cursor:pointer;transition:flex-basis .55s cubic-bezier(.22,1,.36,1),flex-grow .55s cubic-bezier(.22,1,.36,1)}
+.villa-progress-section .villa-progress-photo.is-expanded{flex:0 0 var(--progress-photo-width)}
+.villa-progress-section .villa-progress-image{position:relative;overflow:hidden;border-radius:12px}
+.villa-progress-section .villa-progress-image img{position:absolute;top:0;left:50%;width:var(--progress-photo-width);height:100%;max-width:none;aspect-ratio:9/16;object-fit:contain!important;transform:translateX(-50%)}
+.villa-progress-section .villa-progress-photo:focus-visible{outline:2px solid #68899e;outline-offset:-2px;border-radius:12px}
+@media(max-width:767px){.villa-progress-section .villa-progress-row{--progress-photo-width:min(280px,62vw);height:calc(var(--progress-photo-width)*16/9);gap:5px}.villa-progress-section .villa-progress-photo:nth-child(n){width:auto;min-width:0}.villa-progress-section .villa-progress-photo.is-expanded{flex:0 0 var(--progress-photo-width)}}
+@media(prefers-reduced-motion:reduce){.villa-progress-section .villa-progress-photo:nth-child(n){transition:none}}
+/* Keep the portrait dimensions unchanged while captions sit below the images. */
+.villa-progress-section .villa-progress-row{height:auto}
+.villa-progress-section .villa-progress-image{height:calc(var(--progress-photo-width)*16/9)}
+.villa-progress-section .villa-progress-photo figcaption{display:block;margin:12px 0 0;font-size:11px;line-height:1.6;color:#607684;overflow-wrap:anywhere}
+.villa-progress-section .villa-progress-image::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.25);opacity:1;pointer-events:none;transition:opacity .4s ease}
+.villa-progress-section .is-expanded .villa-progress-image::after{opacity:0}
+.villa-progress-section .villa-progress-image img{transition:transform .65s cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){.villa-progress-section .villa-progress-image img,.villa-progress-section .villa-progress-image::after{transition:none}.villa-progress-section .villa-progress-photo.is-expanded:hover img{transform:translateX(-50%)}}
+
+/* Shared portrait sizing; the selected progress panel grows without changing its ratio. */
+.villa-progress-section .villa-progress-row{align-items:center;padding-block:18px}
+.villa-progress-section .villa-progress-photo:nth-child(n){--progress-photo-width:320px;transform:scale(.94);transform-origin:center;transition:flex .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)}
+.villa-progress-section .villa-progress-photo:nth-child(3n+2){--progress-photo-width:280px}
+.villa-progress-section .villa-progress-photo:nth-child(3n){--progress-photo-width:340px}
+.villa-progress-section .villa-progress-photo.is-expanded{flex:0 0 var(--progress-photo-width);transform:scale(1)}
+.villa-final-image{overflow:hidden;aspect-ratio:9/16;border-radius:2px;cursor:default}
+.villa-final-image img{transition:transform .65s cubic-bezier(.22,1,.36,1)}
+.villa-final-photo:focus-visible{outline:2px solid #68899e;outline-offset:5px}
+@media(max-width:767px){.villa-progress-section .villa-progress-photo:nth-child(n){--progress-photo-width:min(280px,62vw)}}
+@media(min-width:1081px){.villa-overview-copy>.villa-story-paragraph{width:var(--hero-description-width,100%);max-width:none}}
+@media(prefers-reduced-motion:reduce){.villa-progress-section .villa-progress-photo:nth-child(n),.villa-final-image img{transition:none}.villa-final-photo:hover img{transform:none}}
+@media(min-width:1081px){.villa-thumbnail{transform:translateX(var(--hero-image-offset,0px))}}
+
+/* Level progress photographs, with a subtle whole-frame hover emphasis. */
+.villa-progress-section .villa-progress-row{align-items:flex-start;padding:14px 10px 18px;box-sizing:border-box}
+.villa-progress-section .villa-progress-photo:nth-child(n){--progress-photo-width:320px;transform:none;overflow:visible;transform-origin:center top}
+.villa-progress-section .villa-progress-image{height:calc(var(--progress-photo-width)*16/9)}
+.villa-progress-section .villa-progress-image img{transform:translateX(-50%)!important;transition:none}
+.villa-final-image img{transform:none!important;transition:none}
+.villa-results.villa-progress-gallery{padding:14px 10px 18px}
+.villa-final-image{overflow:visible;transform-origin:center;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+@media(hover:hover) and (pointer:fine){
+ .villa-progress-section .villa-progress-photo:nth-child(n):hover{transform:scale(1.025);z-index:1}
+ .villa-final-photo:hover .villa-final-image{transform:scale(1.025)}
+}
+@media(max-width:767px){.villa-progress-section .villa-progress-photo:nth-child(n){--progress-photo-width:min(280px,62vw)}}
+@media(prefers-reduced-motion:reduce){.villa-final-image{transition:none}.villa-progress-section .villa-progress-photo:nth-child(n):hover,.villa-final-photo:hover .villa-final-image{transform:none}}
+
+/* Consistent gallery spacing, captions, and corners. */
+.villa-progress-section{gap:16px}
+.villa-progress-copy h2{margin-bottom:0}
+.villa-progress-section .villa-progress-photo figcaption,
+.villa-results .villa-final-photo figcaption{text-align:center}
+.villa-final-image{border-radius:12px;overflow:hidden}
+.villa-results .villa-final-photo img{border-radius:12px}
+
+/* Match the hero-to-progress gap to the progress-to-finished gap. */
+.villa-result-intro{padding-inline:32px}
+.villa-back-link{margin-top:20px;padding-top:16px}
+.villa-back-link::after{display:inline-block;margin-left:8px}
+.villa-progress-section{margin-top:88px;padding-top:16px}
+.villa-progress-section .villa-progress-photo:nth-child(n){--progress-photo-width:300px}
+@media(min-width:768px) and (max-width:1000px){.villa-result-intro{padding-inline:16px}}
+@media(max-width:767px){
+ .villa-result-intro{padding-inline:0}
+ .villa-progress-section{margin-top:52px;padding-top:16px}
+ .villa-progress-section .villa-progress-photo:nth-child(n){--progress-photo-width:min(260px,58vw)}
+}
+.lexington-project .villa-thumbnail img{aspect-ratio:1!important;object-fit:cover!important;object-position:50% 70%;background:#edf1f3}
+.dpr-project .villa-progress-section .villa-progress-row{width:max-content;height:auto;display:flex;align-items:flex-start;padding:14px 10px 18px;margin-inline:auto}
+.dpr-project .villa-progress-section .villa-results{margin-top:0}
+@media(max-width:767px){.dpr-project .villa-progress-section .villa-progress-row{width:100%;display:grid;grid-template-columns:1fr}}
+.villa-overview-copy>.villa-story-paragraph{text-align:justify;text-align-last:left}
+</style>
+<script>
+document.querySelectorAll<HTMLElement>('.villa-progress-section .villa-progress-row').forEach(row=>{
+ const photos=[...row.querySelectorAll<HTMLElement>('.villa-progress-photo')];
+ let current=0;
+ const activate=(index:number)=>{if(index===current)return;current=index;photos.forEach((photo,i)=>{photo.classList.toggle('is-expanded',i===index);photo.setAttribute('aria-pressed',String(i===index));});};
+ photos.forEach((photo,i)=>{
+  photo.classList.toggle('is-expanded',i===0);photo.tabIndex=0;photo.setAttribute('role','button');photo.setAttribute('aria-pressed',String(i===0));photo.setAttribute('aria-label','Lihat foto: '+(photo.querySelector('img')?.alt||String(i+1)));
+  photo.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')activate(i);});photo.addEventListener('click',()=>activate(i));photo.addEventListener('focus',()=>activate(i));
+  photo.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();activate(i);}if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();photos[(i+(event.key==='ArrowRight'?1:photos.length-1))%photos.length].focus();}});
+ });
+});
+const galleryPhotos=document.querySelectorAll<HTMLElement>('.villa-progress-photo,.villa-final-photo,.kingland-videos figure');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const photoObserver=new IntersectionObserver(entries=>{let order=0;entries.forEach(entry=>{if(entry.isIntersecting){const photo=entry.target as HTMLElement;photo.style.setProperty('--photo-delay',Math.min(order++,2)*120+'ms');photo.classList.add('villa-photo-visible');photo.classList.remove('villa-photo-pending');photoObserver.unobserve(photo);}});},{threshold:.12});
+ galleryPhotos.forEach(photo=>{photo.classList.add('villa-photo-pending');photoObserver.observe(photo);});
+}
+const villaPage=document.querySelector<HTMLElement>('.villa-project');
+if(villaPage){
+ const layoutLeft=(element:HTMLElement)=>{let left=0;let node:HTMLElement|null=element;while(node){left+=node.offsetLeft;node=node.offsetParent as HTMLElement|null;}return left;};
+ const alignVilla=()=>{
+  const description=villaPage.querySelector<HTMLElement>('.villa-story-paragraph');
+  const interior=document.querySelector<HTMLElement>('.desktop-nav .nav-category:first-child .nav-toggle');
+  if(description&&interior&&innerWidth>=1081){const text=[...interior.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent?.includes('Interior'));if(text){const range=document.createRange();const end=text.textContent!.indexOf('Interior')+8;range.setStart(text,end-1);range.setEnd(text,end);villaPage.style.setProperty('--hero-description-width',Math.max(240,range.getBoundingClientRect().right-layoutLeft(description))+'px');}}
+
+  const thumbnail=villaPage.querySelector<HTMLElement>('.villa-thumbnail');
+  const consultation=document.querySelector<HTMLElement>('header .consultation');
+  if(thumbnail&&consultation&&innerWidth>=1081){const text=[...consultation.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent?.includes('Consultation'));if(text){const index=text.textContent!.lastIndexOf('tion');const range=document.createRange();range.setStart(text,index);range.setEnd(text,index+1);villaPage.style.setProperty('--hero-image-offset',(range.getBoundingClientRect().right-layoutLeft(thumbnail)-thumbnail.offsetWidth)+'px');}}
+  const overview=villaPage.querySelector<HTMLElement>('.villa-overview');
+  const menu=document.querySelector<HTMLElement>('.desktop-nav .nav-category:nth-child(2) .nav-toggle');
+  if(overview&&menu&&window.innerWidth>=1081){const node=[...menu.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent?.includes('Arsitektur'));if(node){const offset=node.textContent!.indexOf('Arsitektur')+4;const range=document.createRange();range.setStart(node,offset);range.setEnd(node,offset+1);const column=range.getBoundingClientRect().left-layoutLeft(overview)-48;villaPage.style.setProperty('--villa-hero-column',column+'px');}}
+
+ };
+ document.fonts.ready.then(alignVilla);window.addEventListener('resize',alignVilla);alignVilla();
+}
+
+const villaHero=document.querySelector<HTMLElement>('.villa-overview');
+const architectureLabel=document.querySelector<HTMLElement>('[aria-controls="home-submenu-1"]');
+if(villaHero&&architectureLabel){
+ const alignHero=()=>{if(innerWidth<1081){villaHero.style.removeProperty('--villa-copy-width');return;}const labelText=architectureLabel.firstChild;if(!labelText)return;const range=document.createRange();range.selectNodeContents(labelText);const labelLeft=range.getBoundingClientRect().left;const heroLeft=villaHero.getBoundingClientRect().left;const gap=parseFloat(getComputedStyle(villaHero).columnGap);villaHero.style.setProperty('--villa-copy-width',`${Math.max(0,labelLeft-heroLeft-gap)}px`);};
+ alignHero();document.fonts.ready.then(alignHero);window.addEventListener('resize',alignHero);
+}
+
+document.querySelectorAll<HTMLElement>('[data-photo-stack]').forEach(stack=>{
+ const cards=[...stack.querySelectorAll<HTMLElement>('[data-stack-card]')],status=stack.querySelector<HTMLElement>('[data-stack-status]');let current=Number(stack.dataset.stackStart||0),startX=0,busy=false;
+ const caption=stack.querySelector<HTMLElement>('[data-stack-caption]');
+ const paint=()=>{if(caption)caption.textContent=cards[current]?.dataset.caption||'';cards.forEach((card,i)=>{card.setAttribute('aria-hidden',String(i!==current));card.classList.toggle('is-front',i===current);card.classList.toggle('is-back',i===(current+1)%cards.length);card.classList.toggle('is-deeper',cards.length>2&&i===(current+2)%cards.length)});if(status)status.textContent=String(current+1).padStart(2,'0')+' / '+String(cards.length).padStart(2,'0')};
+ const move=(direction:number)=>{if(cards.length>1&&!busy){busy=true;const outgoing=cards[current],incoming=cards[(current+direction+cards.length)%cards.length];outgoing.classList.add('is-going-back');incoming.classList.add('is-coming-front');window.setTimeout(()=>{current=(current+direction+cards.length)%cards.length;cards.forEach(card=>card.classList.remove('is-going-back','is-coming-front'));paint();busy=false},window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:540)}};
+ paint();stack.querySelector('[data-stack-next]')?.addEventListener('click',()=>move(1));stack.querySelector('[data-stack-prev]')?.addEventListener('click',()=>move(-1));stack.addEventListener('pointerdown',event=>{startX=event.clientX});stack.addEventListener('pointerup',event=>{const delta=event.clientX-startX;if(Math.abs(delta)>40)move(delta<0?1:-1)});stack.addEventListener('keydown',event=>{if(event.key==='ArrowRight')move(1);if(event.key==='ArrowLeft')move(-1)});
+});
+</script>
+
+
+<style>
+.kingland-area-heading{padding-inline:32px;margin-top:30px}.kingland-area-heading h3{font-size:20px;line-height:1.4;font-weight:600;margin:0;color:var(--forest)}.kingland-comparison+.kingland-comparison{margin-top:48px}.kingland-comparison .villa-results{margin-top:18px}
+@media(min-width:768px) and (max-width:1000px){.kingland-area-heading{padding-inline:16px}}
+@media(max-width:767px){.kingland-area-heading{padding-inline:0}.kingland-comparison+.kingland-comparison{margin-top:36px}}
+</style>
+
+<style>
+.kingland-project .villa-final-image{aspect-ratio:auto;height:auto}.kingland-project .villa-results .villa-final-photo img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain;display:block}.kingland-project .villa-thumbnail{height:auto;aspect-ratio:auto}.kingland-project .villa-thumbnail img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
+</style>
+
+<style>
+.kingland-videos{display:grid;grid-template-columns:minmax(0,220px) minmax(0,240px) minmax(0,245px);justify-content:center;gap:24px;margin:36px 10px 0;align-items:start}.kingland-videos video{display:block;width:100%;height:auto;object-fit:contain;background:transparent;border-radius:12px}.kingland-headboard{margin-top:48px}.kingland-headboard .villa-results{margin-top:18px}
+@media(max-width:767px){.kingland-videos{grid-template-columns:1fr;margin-inline:0;gap:28px}.kingland-videos figure{width:min(100%,240px);justify-self:center}.kingland-headboard{margin-top:36px}}
+</style>
+
+<style>
+.kingland-videos figure{margin:0;min-width:0}.kingland-videos figcaption{margin-top:14px;text-align:center;font-size:11px;line-height:1.6;color:#607684}.kingland-project .kingland-main-room .kingland-before{width:280px;flex-basis:280px}.kingland-project .kingland-main-room .kingland-after{width:300px;flex-basis:300px}.kingland-main-room .villa-progress-row{align-items:center}
+@media(max-width:767px){.kingland-project .kingland-main-room .kingland-before{width:min(260px,70vw);justify-self:center}.kingland-project .kingland-main-room .kingland-after{width:min(280px,75vw);justify-self:center}}
+</style>
+
+<style>
+.kingland-videos video{height:auto;max-height:none;aspect-ratio:auto;object-fit:contain;background:transparent}.kingland-videos{align-items:center}
+</style>
+
+<style>
+/* Balance the portrait media without cropping or stretching the source. */
+@media(min-width:768px){.kingland-videos{grid-template-columns:minmax(0,220px) minmax(0,240px) minmax(0,245px);gap:30px;align-items:center;padding-block:12px 20px}.kingland-videos figure:nth-child(2){margin-top:42px}.kingland-videos figure:nth-child(3){margin-top:18px}.kingland-project .kingland-main-room .villa-progress-row{align-items:center;justify-content:center;gap:36px;width:100%;padding:18px 10px 24px}.kingland-project .kingland-main-room .villa-final-photo:nth-child(n){padding-top:0}.kingland-project .kingland-main-room .kingland-before{width:280px;flex:0 0 280px}.kingland-project .kingland-main-room .kingland-after{width:300px;flex:0 0 300px;margin-top:70px!important}}
+.kingland-videos video,.kingland-main-room .villa-final-image{box-shadow:0 8px 24px -16px #294e6540}
+@media(max-width:767px){.kingland-videos figure:nth-child(n){margin:0}.kingland-project .kingland-main-room .villa-final-photo:nth-child(n){padding-top:0}}
+</style>
+
+<style>
+/* The photographs use an offset gallery rhythm; apply it to the videos too. */
+@media(min-width:768px){body.site-shell .kingland-project .kingland-videos{grid-template-columns:minmax(0,225px) minmax(0,240px) minmax(0,245px);gap:28px;align-items:start;padding-block:18px 20px}body.site-shell .kingland-videos figure:nth-child(1){margin-top:20px}body.site-shell .kingland-videos figure:nth-child(2){margin-top:82px}body.site-shell .kingland-videos figure:nth-child(3){margin-top:0}body.site-shell .kingland-project .kingland-main-room .villa-progress-row{align-items:flex-start;padding-top:6px;gap:32px}body.site-shell .kingland-project .kingland-main-room .kingland-after{margin-top:28px!important}}
+body.site-shell .kingland-main-room .villa-results{margin-top:8px}
+@media(prefers-reduced-motion:reduce){.kingland-videos figure.villa-photo-visible{transition:none}}
+</style>
+
+<style>
+@media(min-width:768px){body.site-shell .kingland-project .kingland-videos{align-items:center!important}body.site-shell .kingland-project .kingland-videos figure:nth-child(n){margin-top:0}}
+.kingland-videos video::-webkit-media-controls-fullscreen-button{display:none!important}
+</style>
+
+<style>
+
+.kemang-project .villa-thumbnail img{aspect-ratio:auto;height:auto}
+</style>

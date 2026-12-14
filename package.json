@@ -1,0 +1,21 @@
+{
+  "name": "kediamanku-astro",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "node scripts/serve-static.mjs",
+    "build:hosting": "node scripts/build-hosting.mjs"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "astro": "^7.4.13",
+    "parse5": "^8.0.1",
+    "typescript": "^5.9.2"
+  }
+}

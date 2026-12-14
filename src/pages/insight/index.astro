@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {journal,journalMetadata} from '../../data/journal';
+const sortedJournal=[...journal].sort((a,b)=>journalMetadata[b[0]].publishedAt.localeCompare(journalMetadata[a[0]].publishedAt)||journalMetadata[b[0]].sequence-journalMetadata[a[0]].sequence);
+---
+<BaseLayout title="Insight — Kediamanku"><div class="journal-refresh"><header class="journal-banner journal-home-hero half-photo-hero"><img src="/images/hero-insight-new.jpeg" alt="Ruang kerja dengan pencahayaan hangat"/><div class="container"><span class="eyebrow">THE KEDIAMANKU JOURNAL</span><h1><strong>Notes for</strong><br/><span>a considered home.</span></h1><p>Ide ruang, catatan material, dan panduan praktis <br/>untuk rumah yang terasa personal.</p></div></header><section class="container"><div class="journal-toolbar"><nav class="journal-categories" aria-label="Kategori insight">{['All notes',...new Set(journal.map(article=>article[1]))].map((name,i)=><button data-journal-filter={i===0?'all':name} aria-pressed={i===0}>{name}</button>)}</nav><div class="journal-sort-row"><span id="journal-sort-label">Urutkan</span><div class="journal-sort-control"><button type="button" class="journal-sort-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="journal-sort-menu" aria-labelledby="journal-sort-label journal-sort-value"><span id="journal-sort-value">Terbaru</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><div id="journal-sort-menu" class="journal-sort-menu" role="menu" aria-labelledby="journal-sort-label" inert><button type="button" role="menuitemradio" aria-checked="true" data-sort-value="newest">Terbaru</button><button type="button" role="menuitemradio" aria-checked="false" data-sort-value="oldest">Terlama</button></div></div><select id="journal-sort" name="sort" hidden aria-hidden="true" tabindex="-1"><option value="newest">Terbaru</option><option value="oldest">Terlama</option></select></div></div><div class="journal-articles">{sortedJournal.map(([slug,category,title,description,image],i)=><article class:list={['journal-card',i===0&&'journal-feature']} data-featured={i===0} data-category={category} data-published={journalMetadata[slug].publishedAt} data-sequence={journalMetadata[slug].sequence} data-page-reveal><a class="journal-photo" href={'/insight/'+slug+'/'}><img src={'/images/'+image} alt={title} loading="lazy"/></a><div class="journal-copy"><span class="eyebrow">{category} / DESIGN NOTES</span><h2><a href={'/insight/'+slug+'/'}><strong>{title.split(',')[0]}</strong>{title.includes(',')?','+title.split(',').slice(1).join(','):''}</a></h2><p>{description}</p></div></article>)}</div><p class="journal-empty" data-journal-empty role="status" hidden>Belum ada artikel di kategori ini.</p></section></div><script>
+const filters=[...document.querySelectorAll<HTMLButtonElement>('[data-journal-filter]')];
+const cards=[...document.querySelectorAll<HTMLElement>('.journal-card')];
+const grid=document.querySelector<HTMLElement>('.journal-articles');
+const empty=document.querySelector<HTMLElement>('[data-journal-empty]');
+const sort=document.querySelector<HTMLSelectElement>('#journal-sort');
+const trigger=document.querySelector<HTMLButtonElement>('.journal-sort-trigger')!;
+const menu=document.querySelector<HTMLElement>('.journal-sort-menu')!;
+const options=[...menu.querySelectorAll<HTMLButtonElement>('[data-sort-value]')];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let revision=0;
+const closeMenu=(focus=false)=>{trigger.setAttribute('aria-expanded','false');menu.inert=true;if(focus)trigger.focus();};
+const openMenu=()=>{trigger.setAttribute('aria-expanded','true');menu.inert=false;options.find(option=>option.dataset.sortValue===sort?.value)?.focus();};
+trigger.addEventListener('click',()=>trigger.getAttribute('aria-expanded')==='true'?closeMenu():openMenu());
+trigger.addEventListener('keydown',event=>{if(['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();openMenu();}});
+menu.addEventListener('keydown',event=>{const index=options.indexOf(document.activeElement as HTMLButtonElement);let next=index;if(event.key==='ArrowDown')next=(index+1)%options.length;else if(event.key==='ArrowUp')next=(index+options.length-1)%options.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=options.length-1;else if(event.key==='Escape'){event.preventDefault();closeMenu(true);return;}else if(event.key==='Tab'){closeMenu();return;}else return;event.preventDefault();options[next].focus();});
+document.addEventListener('click',event=>{if(!(event.target as Element).closest('.journal-sort-control'))closeMenu();});
+let category='all';
+const update=async(save=false)=>{
+ const current=++revision;
+ grid?.getAnimations().forEach(animation=>animation.cancel());
+ if(save&&!reduced.matches&&grid){await grid.animate([{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(6px)"}],{duration:120,easing:"ease-out",fill:"forwards"}).finished.catch(()=>{});if(current!==revision)return;}
+ const oldest=sort?.value==='oldest';
+ document.querySelector('#journal-sort-value')!.textContent=oldest?'Terlama':'Terbaru';
+ options.forEach(option=>option.setAttribute('aria-checked',String(option.dataset.sortValue===sort?.value)));
+ cards.sort((a,b)=>{const date=(a.dataset.published||'').localeCompare(b.dataset.published||'');const order=date||Number(a.dataset.sequence)-Number(b.dataset.sequence);return oldest?order:-order;});
+ let visible=0;
+ filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.journalFilter===category)));
+ cards.forEach(card=>{card.hidden=category!=='all'&&card.dataset.category!==category;card.classList.toggle('journal-feature',!card.hidden&&visible===0);if(!card.hidden){visible++;card.classList.add('is-visible');}grid?.append(card);});
+ if(empty)empty.hidden=visible>0;
+ grid?.getAnimations().forEach(animation=>animation.cancel());
+ if(save&&!reduced.matches)grid?.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+ if(save){const url=new URL(location.href);url.searchParams.set('sort',oldest?'oldest':'newest');category==='all'?url.searchParams.delete('category'):url.searchParams.set('category',category);history.replaceState({},'',url);}
+};
+const restore=()=>{const params=new URLSearchParams(location.search);if(sort)sort.value=params.get('sort')==='oldest'?'oldest':'newest';category=filters.some(button=>button.dataset.journalFilter===params.get('category'))?params.get('category')!:'all';update();};
+filters.forEach(button=>button.addEventListener('click',()=>{category=button.dataset.journalFilter||'all';update(true);}));
+options.forEach(option=>option.addEventListener('click',()=>{if(sort)sort.value=option.dataset.sortValue!;closeMenu(true);update(true);}));
+sort?.addEventListener('change',()=>update(true));addEventListener('popstate',restore);restore();
+</script>
+<style>
+.journal-empty{padding:40px 0 72px;margin:0;color:var(--muted);font-size:15px;text-align:center}
+
+.journal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:32px;border-bottom:1px solid var(--line);padding:24px 0;margin:0 0 40px}
+body.site-shell .journal-toolbar .journal-categories{border:0;margin:0;padding:0;justify-content:flex-start}
+.journal-sort-row{display:flex;align-items:center;gap:12px;flex-shrink:0;color:#6a8291;font:600 14px/1.5 'Manrope Home','Segoe UI',sans-serif}.journal-sort-control{position:relative;z-index:5}.journal-sort-trigger{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:148px;padding:8px 12px;border:0;border-radius:8px;background:#edf3f6;color:#6a8291;font:inherit;cursor:pointer;transition:color .25s,background .25s}.journal-sort-trigger:hover,.journal-sort-trigger[aria-expanded=true]{background:#e2ecf2;color:#294e65}.journal-sort-trigger svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform .3s cubic-bezier(.22,1,.36,1)}.journal-sort-trigger[aria-expanded=true] svg{transform:rotate(180deg)}.journal-sort-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:128px;padding:6px;border:0;border-radius:8px;background:#edf3f6;box-shadow:0 12px 32px #294e6524;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:top right;transition:opacity .2s,transform .25s cubic-bezier(.22,1,.36,1),visibility .25s}.journal-sort-trigger[aria-expanded=true]+.journal-sort-menu{opacity:1;visibility:visible;transform:none}.journal-sort-menu button{display:flex;justify-content:flex-start;gap:20px;width:100%;border:0;border-radius:5px;padding:9px 10px;background:transparent;color:#6a8291;text-align:left;font:inherit;cursor:pointer;transition:background .2s,color .2s}.journal-sort-menu button:hover,.journal-sort-menu button:focus-visible{background:#dfe9ee;color:#294e65}.journal-sort-menu button[aria-checked=true]{background:transparent;color:#294e65}.journal-sort-control button:focus-visible{outline:2px solid #294e6599;outline-offset:3px}.journal-categories button{transition:color .25s,background .25s,border-color .25s}
+@media(prefers-reduced-motion:reduce){.journal-sort-control *,.journal-categories button{transition:none!important}}
+@media(max-width:767px){.journal-toolbar{flex-wrap:wrap;gap:18px;padding:20px 0;margin-bottom:28px}.journal-sort-row{margin-left:auto}}
+</style></BaseLayout>
+
+<style>
+.journal-photo img { filter:saturate(1.22) contrast(1.04); }
+</style>

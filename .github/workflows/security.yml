@@ -1,0 +1,37 @@
+name: Dependency security and production build
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - package-lock.json
+      - astro.config.mjs
+      - scripts/**
+      - .github/workflows/security.yml
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+      - astro.config.mjs
+      - scripts/**
+      - .github/workflows/security.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          check-latest: true
+          cache: npm
+      - run: npm ci
+      - name: Reject known vulnerable dependencies
+        run: npm audit --audit-level=low
+      - name: Build the production website
+        run: npm run build
+

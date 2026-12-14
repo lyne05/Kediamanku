@@ -1,0 +1,13 @@
+---
+const { eyebrow='Kediamanku', title, accent, description, image='cabinet-wide-hd.jpeg' } = Astro.props;
+---
+<section class="page-hero section">
+  <div class="container grid-12">
+    <div class="copy page-enter">
+      <span class="eyebrow">Kediamanku / {eyebrow}</span>
+      <h1 class="h1">{title}{accent && <><br/><em>{accent}</em></>}</h1>
+      <p class="lead muted">{description}</p>
+    </div>
+    <figure class="visual page-enter"><img src={`/images/${image}`} alt={`Ilustrasi ruang untuk ${eyebrow.toLowerCase()}`} width="1400" height="1600" fetchpriority="high"/><figcaption><span>Design + Build Interior</span></figcaption></figure>
+  </div>
+</section>

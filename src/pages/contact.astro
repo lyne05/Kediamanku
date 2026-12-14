@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Konsultasi Desain — Kediamanku">
+<section class="section contact"><div class="container contact-grid"><div class="page-enter"><span class="eyebrow">START YOUR INTERIOR PROJECT</span><h1 class="h1">Tell us about<br/><em>your home.</em></h1><p class="lead muted">Tell us your room, needs, and preferred direction. We will guide the next step.</p></div><form class="consultation-form page-enter"><label>Name<input name="name" autocomplete="name" placeholder="Nama Anda" required maxlength="120"/></label><label>Email<input type="email" name="email" autocomplete="email" placeholder="nama@email.com" required maxlength="200"/></label><label>Service<select name="room" required><option value="">Pilih jenis proyek</option><option>Interior Rumah</option><option>Interior Apartemen</option><option>Arsitektur</option><option>Renovasi</option></select></label><label>Message<textarea name="note" rows="5" placeholder="Jenis ruang, lokasi, kebutuhan, atau referensi yang Anda sukai" required maxlength="4000"></textarea></label><button class="btn btn-primary" type="submit">Lanjutkan ke WhatsApp</button><small role="status" aria-live="polite" data-form-status>Brief dibuka di WhatsApp Kediamanku. Tekan Kirim di WhatsApp untuk mengirimkannya ke tim kami.</small></form></div></section>
+<script>
+  import {sendConsultation} from '../scripts/consultation';
+  const form=document.querySelector<HTMLFormElement>('.consultation-form');
+  if(form){
+    const params=new URLSearchParams(location.search);
+    const project=params.get('project');
+    const rooms=params.getAll('ruang').map(room=>room.slice(0,100)).slice(0,5);
+    const note=form.querySelector<HTMLTextAreaElement>('[name="note"]')!;
+    if(project){
+      note.value=`Saya tertarik dengan konsep ${project.slice(0,200)}.\n\nKebutuhan ruang saya: ${rooms.join(', ')}`;
+      if(project.startsWith('Interior Rumah'))form.querySelector<HTMLSelectElement>('[name="room"]')!.value='Interior Rumah';
+    }
+    form.addEventListener('submit',event=>{
+      event.preventDefault();if(!form.reportValidity())return;
+      sendConsultation(form,form.querySelector<HTMLElement>('[data-form-status]')!);
+    });
+  }
+</script>
+</BaseLayout>

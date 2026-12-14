@@ -1,0 +1,36 @@
+---
+import '../styles/global.css';
+import '../styles/pages.css';
+import '../styles/refinement.css';
+import '../styles/ui-polish.css';
+import '../styles/dimension.css';
+import '../styles/palette.css';
+import '../styles/editorial-refresh.css';
+import '../styles/october-revisions.css';
+import '../styles/mobile-revisions.css';
+import ConsultationDialog from '../components/ConsultationDialog.astro';
+import Header from '../components/home/HomeHeader.astro';
+import Footer from '../components/home/HomeFooter.astro';
+const { home = false, photoHero = false, title = 'Kediamanku', description = 'Kediamanku — design+build. Interior, arsitektur, dan pelaksanaan hunian yang dirancang untuk Anda.' } = Astro.props;
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="description" content={description} />
+  <title>{title}</title>
+</head>
+<body class:list={["site-shell", home && "has-hero-header", (home || photoHero || ["/projects", "/tentang-kami", "/insight", "/interior/jasa-interior-rumah"].includes(Astro.url.pathname.replace(/\/$/, ""))) && "photo-hero-page"]} id="page-top">
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <Header />
+  <main id="main-content" tabindex="-1" class={home ? undefined : 'inner-page'}><slot /></main>
+  <Footer home={home} />
+  <ConsultationDialog />
+  <script src="../scripts/pages.ts"></script>
+</body>
+</html>
+
+
+

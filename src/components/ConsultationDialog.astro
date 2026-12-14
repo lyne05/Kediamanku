@@ -1,0 +1,194 @@
+<dialog class="consultation-dialog" aria-labelledby="consultation-title" aria-describedby="consultation-description">
+  <button class="consultation-close" type="button" aria-label="Tutup konsultasi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <div class="consultation-intro"><span class="eyebrow">START YOUR INTERIOR PROJECT</span>
+  <h2 id="consultation-title">Tell us<br/>about<br/>your home.</h2>
+  <p id="consultation-description">Tell us your room, needs, and preferred direction.<br/>We will guide the next step.</p>
+  </div><form class="popup-consultation-form">
+    <div class="consultation-fields">
+      <label>Name<input name="name" autocomplete="name" placeholder="Nama Anda" required maxlength="120"/></label>
+      <label>Phone / WhatsApp<input type="tel" name="phone" autocomplete="tel" placeholder="+62…" required maxlength="80"/></label>
+      <label>Email<input type="email" name="email" autocomplete="email" placeholder="Email (opsional)" maxlength="200"/></label>
+      <label>Service<select name="room" required><option value="">Pilih jenis proyek</option><option>Interior Rumah</option><option>Interior Apartemen</option><option>Kitchen Set</option><option>Lemari Custom</option><option>Arsitektur</option><option>Renovasi & Build</option></select></label>
+      <label class="consultation-message">Message<textarea name="note" rows="3" placeholder="Jenis ruang, lokasi, kebutuhan, atau referensi yang Anda sukai" required maxlength="4000"></textarea></label>
+    </div>
+    <button class="consultation-save" type="submit">Lanjutkan ke WhatsApp</button>
+    <small role="status" aria-live="polite" data-popup-status>Brief dibuka di WhatsApp Kediamanku. Tekan Kirim di WhatsApp untuk mengirimkannya ke tim kami.</small>
+  </form>
+</dialog>
+<script>
+import {sendConsultation} from '../scripts/consultation';
+const dialog=document.querySelector<HTMLDialogElement>('.consultation-dialog')!;
+const form=dialog.querySelector<HTMLFormElement>('form')!;
+let opener:HTMLElement|null=null;
+let oldOverflow='';
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let closeTimer:ReturnType<typeof setTimeout>|undefined;
+const alignConsultationTitle=()=>{if(!dialog.open)return;const intro=dialog.querySelector<HTMLElement>('.consultation-intro')!;const email=form.querySelector<HTMLInputElement>('[name="email"]')!.closest('label')!;intro.style.setProperty('--consultation-title-offset',Math.max(60,email.getBoundingClientRect().top-(Number.parseFloat(getComputedStyle(email).transform.split(',')[5])||0)-intro.getBoundingClientRect().top-36)+'px');};
+new ResizeObserver(()=>alignConsultationTitle()).observe(form);
+const closeDialog=()=>{
+ if(!dialog.open||dialog.classList.contains('is-closing'))return;
+ if(reducedMotion.matches){dialog.close();return;}
+ dialog.classList.add('is-closing');
+ closeTimer=setTimeout(()=>dialog.close(),240);
+};
+dialog.addEventListener('cancel',event=>{event.preventDefault();closeDialog();});
+document.addEventListener('click',event=>{
+ const link=(event.target as Element).closest<HTMLAnchorElement>('a[href]');
+ if(!link || event.defaultPrevented || (event as MouseEvent).ctrlKey || (event as MouseEvent).metaKey || (event as MouseEvent).shiftKey || (event as MouseEvent).altKey)return;
+ const url=new URL(link.href,location.href);
+ if(url.origin!==location.origin || url.pathname.replace(/\/$/,'')!=='/contact')return;
+ event.preventDefault();opener=link;
+ const project=url.searchParams.get('project');
+ if(project)form.querySelector<HTMLTextAreaElement>('[name="note"]')!.value=`Saya tertarik dengan konsep ${project.slice(0,200)}.\n\nKebutuhan ruang saya: `;
+ oldOverflow=document.body.style.overflow;dialog.classList.remove('is-closing');dialog.showModal();document.body.style.overflow='hidden';alignConsultationTitle();
+});
+dialog.querySelector('.consultation-close')!.addEventListener('click',closeDialog);
+dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeDialog();}});
+dialog.addEventListener('close',()=>{clearTimeout(closeTimer);dialog.classList.remove('is-closing');document.body.style.overflow=oldOverflow;opener?.focus();});
+form.addEventListener('submit',event=>{
+ event.preventDefault();if(!form.reportValidity())return;
+ sendConsultation(form,form.querySelector<HTMLElement>('[data-popup-status]')!);
+});
+</script>
+<style>
+.consultation-dialog{box-sizing:border-box;width:min(680px,calc(100% - 32px));max-height:calc(100dvh - 40px);margin:auto;padding:44px;border:1px solid #ffffff66;border-radius:12px;color:#fff;background:linear-gradient(135deg,#426c8180,#294e6599 55%,#183c5599);backdrop-filter:blur(28px) saturate(130%);box-shadow:inset 0 1px 0 #ffffff44,0 28px 90px #142e4a55;overflow:auto}
+.consultation-dialog::backdrop{background:#112c405c;backdrop-filter:blur(5px)}
+.consultation-dialog .eyebrow{color:#e3eef5;font-size:10px;letter-spacing:.14em}
+.consultation-dialog h2{font-size:clamp(28px,4vw,38px);line-height:1.15;font-weight:650;letter-spacing:-.04em;margin:18px 35px 14px 0;color:#fff}
+.consultation-dialog p{font-size:14px;line-height:1.7;color:#edf4f8;margin:0 0 26px;max-width:480px}
+.consultation-close{position:absolute;right:18px;top:14px;border:1px solid #ffffff55;border-radius:50%;background:#ffffff14;color:white;width:34px;height:34px;font-size:25px;cursor:pointer}
+.consultation-fields{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.consultation-fields label{display:grid;gap:8px;font-size:12px;font-weight:500;color:#fff}
+.consultation-fields input,.consultation-fields select,.consultation-fields textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #ffffff66;border-radius:5px;padding:12px 14px;background:#ffffffed;color:#294e65;font:inherit;font-size:14px;outline-offset:3px}
+.consultation-fields textarea{resize:vertical;min-height:88px}.consultation-message{grid-column:1/-1}
+.consultation-save{border:1px solid white;background:#fff;color:#294e65;padding:13px 22px;border-radius:5px;font:inherit;font-size:13px;font-weight:650;margin-top:22px;cursor:pointer}
+.consultation-dialog small{display:block;font-size:11px;line-height:1.6;color:#e6eef3;margin-top:12px}
+.consultation-dialog :focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:600px){.consultation-dialog{padding:30px 22px;max-height:calc(100dvh - 24px)}.consultation-fields{grid-template-columns:1fr;gap:13px}.consultation-dialog p{font-size:13px;margin-bottom:20px}.consultation-dialog h2{font-size:29px}}
+
+.consultation-dialog{width:min(1100px,calc(100% - 48px));padding:48px;background:#294e65;backdrop-filter:none;border-radius:20px}
+.consultation-dialog[open]{display:grid;grid-template-columns:.85fr 1.15fr;gap:38px;align-items:center}
+.consultation-dialog h2{font-size:clamp(38px,4.5vw,62px);line-height:1.12;margin:24px 0;letter-spacing:-.035em}
+.popup-consultation-form{padding:26px;border:1px solid #ffffff26;border-radius:14px;background:#ffffff09}
+.consultation-dialog p{margin:0;font-size:14px}
+.consultation-fields{gap:14px}.consultation-fields input,.consultation-fields select,.consultation-fields textarea{padding:10px 12px}
+@media(min-width:901px) and (min-height:700px){.consultation-dialog{overflow:visible}}
+@media(max-width:900px){.consultation-dialog{padding:32px 24px}.consultation-dialog[open]{grid-template-columns:1fr;gap:24px}.consultation-dialog h2{font-size:34px;margin:14px 0}.consultation-dialog h2 br{display:none}.consultation-dialog h2 br::after{content:' '}.popup-consultation-form{padding:20px}.consultation-intro{padding-right:22px}}
+@media(max-height:699px) and (min-width:901px){.consultation-dialog{padding:24px;gap:24px}.popup-consultation-form{padding:18px}.consultation-dialog h2{font-size:42px}.consultation-fields{gap:10px}.consultation-dialog small{margin-top:8px}.consultation-save{margin-top:12px}.consultation-fields textarea{min-height:60px;height:60px}}
+
+.consultation-dialog{padding:56px 40px 40px;border-radius:16px}
+.consultation-dialog[open]{grid-template-columns:.9fr 1.1fr;gap:32px}
+.consultation-dialog h2{margin:24px 0;font-size:clamp(40px,4.2vw,58px)}
+.consultation-dialog p{font-size:13px;line-height:1.8;max-width:none}
+.consultation-close{right:16px;top:12px;width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid #ffffff66;background:#ffffff12;transition:background .2s}
+.consultation-close:hover{background:#ffffff2a}.consultation-close:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.popup-consultation-form{background:#fff;border:0;padding:24px;border-radius:12px;color:#536875}
+.consultation-fields{gap:16px}.consultation-fields label{color:#425d70;font-size:12px;gap:8px}
+.consultation-fields input,.consultation-fields select,.consultation-fields textarea{background:#fff;border:1px solid #cbd8e0;color:#536875;caret-color:#294e65;min-height:44px;padding:12px;font-size:14px}
+.consultation-fields input::placeholder,.consultation-fields textarea::placeholder{color:#8296a4;opacity:1}
+.consultation-fields :is(input,select,textarea):focus-visible{outline:2px solid #8296a4;outline-offset:2px;border-color:#294e65}
+.consultation-save{background:#294e65;color:#fff;border-color:#294e65;min-height:44px;margin-top:16px;padding:12px 20px}
+.consultation-save:focus-visible{outline-color:#8296a4}.consultation-dialog small{color:#607684;font-size:11px;margin-top:12px}
+@media(max-width:900px){.consultation-dialog[open]{grid-template-columns:1fr;gap:24px}.consultation-dialog{padding:56px 24px 24px}.consultation-dialog h2{font-size:34px;margin:16px 0}.popup-consultation-form{padding:20px}}
+@media(min-width:901px) and (max-height:699px){.consultation-dialog{padding:48px 24px 24px}.popup-consultation-form{padding:16px}.consultation-fields{gap:10px}.consultation-fields input,.consultation-fields select{padding:8px 12px}.consultation-dialog h2{font-size:42px}}
+
+/* Layered surfaces and a reversible entrance/exit, with native modal focus behavior. */
+.consultation-dialog{padding:48px 84px 40px 40px;background:linear-gradient(135deg,#365e74,#294e65 48%,#224359);border:1px solid #8ba6b7;box-shadow:inset 0 2px 1px #ffffff2e,inset 0 -3px 3px #112d4055,0 10px 0 -5px #17374b,0 35px 85px #0b213d88}
+.consultation-dialog[open]{animation:consultation-enter .38s cubic-bezier(.2,.75,.25,1) both;gap:24px}
+.consultation-dialog[open]::backdrop{animation:consultation-shade-in .38s ease both}
+.consultation-dialog[open].is-closing{animation:consultation-leave .24s ease both}
+.consultation-dialog[open].is-closing::backdrop{animation:consultation-shade-out .24s ease both}
+.popup-consultation-form{box-shadow:inset 0 2px 1px #fff,0 4px 0 #c4d1da,0 18px 30px -12px #102e46aa;border:1px solid #edf3f7}
+.consultation-fields input,.consultation-fields select,.consultation-fields textarea{background:linear-gradient(145deg,#dce6ed,#eaf0f4);border-color:#c3d2dd;box-shadow:inset 2px 3px 5px #7890a32b,inset -2px -2px 3px #ffffffbd,0 1px 0 #fff;color:#425d70;transition:box-shadow .2s,border-color .2s,background .2s}
+.consultation-fields input::placeholder,.consultation-fields textarea::placeholder{color:#6c8292}
+.consultation-fields :is(input,select,textarea):focus-visible{background:#edf3f7;box-shadow:inset 1px 2px 4px #7890a32b,0 0 0 3px #294e6514;outline:2px solid #8296a4}
+.consultation-close{top:48px;right:20px;width:44px;height:44px;background:linear-gradient(145deg,#5a7c90,#2d5169);border:1px solid #9bb1bf;box-shadow:inset 0 1px 1px #ffffff66,0 3px 0 #18394f,0 7px 14px #102e4655;transition:transform .2s,box-shadow .2s,background .2s}
+.consultation-close:hover{background:linear-gradient(145deg,#6a8b9e,#365e76);transform:translateY(-1px)}
+.consultation-close:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #102e4655,0 1px 0 #18394f}
+.consultation-save{background:linear-gradient(145deg,#365f77,#294e65);box-shadow:inset 0 1px 0 #ffffff33,0 3px 0 #1a3b50,0 6px 12px #294e6529;transition:transform .2s,box-shadow .2s}
+.consultation-save:active{transform:translateY(2px);box-shadow:inset 0 1px 2px #142e4044}
+@keyframes consultation-enter{from{opacity:0;transform:perspective(1200px) translateY(20px) scale(.965) rotateX(2deg)}to{opacity:1;transform:none}}
+@keyframes consultation-leave{from{opacity:1;transform:none}to{opacity:0;transform:translateY(12px) scale(.975)}}
+@keyframes consultation-shade-in{from{opacity:0}to{opacity:1}}
+@keyframes consultation-shade-out{from{opacity:1}to{opacity:0}}
+@media(max-width:900px){.consultation-dialog{padding:72px 24px 28px}.consultation-close{top:16px;right:18px}}
+@media(prefers-reduced-motion:reduce){.consultation-dialog[open],.consultation-dialog[open]::backdrop,.consultation-dialog[open].is-closing,.consultation-dialog[open].is-closing::backdrop{animation:none}.consultation-close,.consultation-save,.consultation-fields :is(input,select,textarea){transition:none}}
+
+/* Flat brand surfaces; movement belongs to the individual content elements. */
+.consultation-dialog{background:#294e65;border:1px solid #8296a466;box-shadow:0 24px 70px #102a4055}
+.consultation-dialog[open]{animation:consultation-shade-in .2s ease both}
+.consultation-dialog[open].is-closing{animation:consultation-shade-out .24s ease both}
+.popup-consultation-form{box-shadow:none;border:0}
+.consultation-fields input,.consultation-fields select,.consultation-fields textarea{background:#e7eef3;border:1px solid #d0dce5;box-shadow:none}
+.consultation-fields :is(input,select,textarea):focus-visible{box-shadow:none;background:#f0f5f8}
+.consultation-close,.consultation-close:hover{background:#8296a4;color:#fff;border:1px solid #a5b7c3;box-shadow:none;transform:none}
+.consultation-close:hover{background:#94a7b4}.consultation-close:active{background:#708796;box-shadow:none;transform:none}
+.consultation-save,.consultation-save:active{background:#294e65;box-shadow:none;transform:none}
+.consultation-save:hover{background:#365f77}
+.consultation-dialog[open] .consultation-intro>* , .consultation-dialog[open] .consultation-fields>label,.consultation-dialog[open] .consultation-save,.consultation-dialog[open] [data-popup-status]{animation:consultation-item-in .5s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--entry-delay,0ms)}
+.consultation-intro>.eyebrow{--entry-delay:50ms}.consultation-intro>h2{--entry-delay:110ms}.consultation-intro>p{--entry-delay:170ms}
+.consultation-fields>label:nth-child(1){--entry-delay:120ms}.consultation-fields>label:nth-child(2){--entry-delay:170ms}.consultation-fields>label:nth-child(3){--entry-delay:220ms}.consultation-fields>label:nth-child(4){--entry-delay:270ms}.consultation-fields>label:nth-child(5){--entry-delay:320ms}.consultation-save{--entry-delay:370ms}[data-popup-status]{--entry-delay:420ms}
+.consultation-dialog[open].is-closing .consultation-intro>*,.consultation-dialog[open].is-closing .consultation-fields>label,.consultation-dialog[open].is-closing .consultation-save,.consultation-dialog[open].is-closing [data-popup-status]{animation:consultation-item-out .2s ease both;animation-delay:0s}
+@keyframes consultation-item-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes consultation-item-out{to{opacity:0;transform:translateY(8px)}}
+@supports (appearance:base-select){
+ .consultation-fields select,.consultation-fields select::picker(select){appearance:base-select}
+ .consultation-fields select::picker(select){border:1px solid #cbd8e0;border-radius:8px;background:#fff;color:#425d70;padding:6px;box-shadow:0 12px 28px #203e5226;opacity:0;transform:translateY(-6px);transition:opacity .22s,transform .22s,display .22s allow-discrete,overlay .22s allow-discrete}
+ .consultation-fields select:open::picker(select){opacity:1;transform:translateY(4px)}
+ @starting-style{.consultation-fields select:open::picker(select){opacity:0;transform:translateY(-6px)}}
+ .consultation-fields select option{padding:10px 12px;border-radius:4px;font-size:13px;transition:background .15s}
+ .consultation-fields select option:checked,.consultation-fields select option:hover{background:#e3ebf0}
+ .consultation-fields select::picker-icon{transition:rotate .22s}.consultation-fields select:open::picker-icon{rotate:180deg}
+}
+@media(prefers-reduced-motion:reduce){.consultation-dialog[open] .consultation-intro>*,.consultation-dialog[open] .consultation-fields>label,.consultation-dialog[open] .consultation-save,.consultation-dialog[open] [data-popup-status]{animation:none!important}.consultation-fields select::picker(select){transition:none}}
+
+.consultation-dialog{background:#607c8d;border-color:#a5b7c366}
+.consultation-intro{align-self:stretch;display:flex;flex-direction:column;padding-top:8px}
+.consultation-intro>.eyebrow{display:block;margin-bottom:48px}
+.consultation-intro>h2{margin-top:0;margin-bottom:24px}
+.consultation-intro>p{margin-bottom:0}
+@media(max-width:900px){.consultation-intro{padding-top:0}.consultation-intro>.eyebrow{margin-bottom:24px}.consultation-intro>h2{margin-top:0}}
+@media(min-width:901px) and (max-height:699px){.consultation-intro>.eyebrow{margin-bottom:32px}}
+
+/* White consultation palette, consistent with the main site. */
+.consultation-dialog{background:#fff;color:#294e65;border-color:#d7e2e9;box-shadow:0 24px 80px #18374a33}
+.consultation-dialog h2{color:#294e65}.consultation-dialog .eyebrow{color:#536e80}.consultation-dialog p{color:#607684}
+.popup-consultation-form{background:#edf3f6;border:1px solid #e0e9ef}
+.consultation-fields input,.consultation-fields select,.consultation-fields textarea{background:#fff;border:1px solid #cbd9e2;color:#425d70}
+.consultation-fields :is(input,select,textarea):focus-visible{background:#fff;outline:2px solid #8296a4}
+.consultation-close{background:#e5edf2;color:#425d70;border-color:#d5e0e7}.consultation-close:hover{background:#d6e3eb;color:#294e65}.consultation-close:focus-visible{outline-color:#294e65}
+
+/* Softer translucent modal, with a roomier form and tighter dialogue-to-form spacing. */
+.consultation-dialog{background:#f4f7f9f2;border-color:#d2dee6;backdrop-filter:blur(4px) saturate(108%);-webkit-backdrop-filter:blur(4px) saturate(108%)}
+.consultation-dialog::backdrop{background:#112c404a;backdrop-filter:blur(3px)}
+.consultation-dialog[open]{column-gap:18px}
+.popup-consultation-form{background:#e4edf3;padding:28px}
+.consultation-fields{gap:20px 22px}
+.consultation-fields label{font-size:11px;gap:7px}
+@media(max-width:900px){.consultation-dialog[open]{row-gap:20px}.popup-consultation-form{padding:22px}.consultation-fields{gap:17px}}
+@media(max-width:600px){.popup-consultation-form{padding:18px}.consultation-fields{gap:14px}.consultation-fields label{font-size:11px}}
+.consultation-dialog{background:#eef3f6f7;border:0;box-shadow:0 24px 80px #18374a33}
+.consultation-dialog[open]{column-gap:0}
+.popup-consultation-form{background:#dce8ef;border:0}
+.consultation-close{background:#d5e2e9;border:0;color:#294e65}
+.consultation-close:hover{background:#c9dbe5;color:#294e65}
+
+/* Subtle glass and a wider form with a closer relationship to the introduction. */
+.consultation-dialog{background:rgba(249,251,252,.95);backdrop-filter:blur(16px) saturate(110%);border-color:#ffffffbd}
+.consultation-dialog[open]{grid-template-columns:.68fr 1.32fr;column-gap:16px}
+.consultation-intro{padding-right:0}.consultation-intro h2{font-size:clamp(38px,4vw,54px)}
+.popup-consultation-form{background:#e4edf3e8;padding:28px 30px}
+.consultation-fields{column-gap:24px;row-gap:20px}.consultation-fields label{font-size:11px;gap:9px}
+.consultation-fields input,.consultation-fields select,.consultation-fields textarea{font-size:13px}
+@media(max-width:900px){.consultation-dialog[open]{grid-template-columns:1fr;gap:24px}.popup-consultation-form{padding:22px}.consultation-intro h2{font-size:34px}}
+@media(max-width:600px){.consultation-fields{row-gap:16px}.popup-consultation-form{padding:20px 16px}}
+/* Keep the eyebrow above the lower, centered title group. */
+@media(min-width:901px){.consultation-intro{align-self:stretch;display:flex;flex-direction:column;padding-top:10px;padding-bottom:40px}.consultation-intro>.eyebrow{margin:0}.consultation-intro>h2{margin: auto 0 24px;padding-top:56px}.consultation-intro>p{margin:0}}
+@media(min-width:901px){.consultation-intro{position:relative;padding-top:10px;padding-bottom:0;justify-content:flex-start}.consultation-intro>h2{margin:0 0 24px;padding-top:0;position:relative;top:0;margin-top:var(--consultation-title-offset,96px)}.consultation-intro>.eyebrow{position:absolute;top:10px;left:0}.consultation-intro>p{margin:0}}
+@media(min-width:901px){.consultation-intro>.eyebrow{top:calc(var(--consultation-title-offset,96px) - 14px);margin:0}.consultation-intro>h2{margin-top:var(--consultation-title-offset,96px)}} @media(max-width:900px){.consultation-intro>.eyebrow{margin-bottom:10px}} @media(min-width:901px){.consultation-intro>.eyebrow{top:calc(var(--consultation-title-offset,96px) - 14px);transform:translateY(-100%);line-height:1.4;animation:none!important}.consultation-intro>h2{margin-bottom:24px}} @media(max-width:900px){.consultation-intro>.eyebrow{margin-bottom:24px}.consultation-intro>h2{margin-bottom:24px}} 
+.consultation-dialog{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+</style>
+
+
+
+

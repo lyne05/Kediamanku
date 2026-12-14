@@ -1,0 +1,80 @@
+/* Shared section typography and the layered philosophy composition. */
+body.site-shell .about-complete section h2{font-family:var(--sans);font-size:clamp(28px,2.55vw,36px);font-weight:700!important;line-height:1.18;letter-spacing:-.035em;color:var(--forest);margin:18px 0 28px}
+body.site-shell .about-complete section h2 em{font-family:inherit;font-style:normal;font-weight:inherit;color:inherit;letter-spacing:inherit}
+body.site-shell .studio-philosophy{grid-template-columns:1.15fr 1fr;gap:clamp(36px,6vw,84px)}
+body.site-shell .philosophy-visual{padding:30px 0 80px;isolation:isolate;--philosophy-shift:0px}
+.philosophy-main{margin:0 0 0 10%;width:90%;position:relative;transform:translateY(var(--philosophy-shift));will-change:transform}
+body.site-shell .philosophy-main img{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.philosophy-detail{position:relative;margin:-8% 0 0;width:31%;z-index:1;transform:translateY(calc(var(--philosophy-shift) * -0.65));box-shadow:0 12px 32px #203e5220;will-change:transform}
+body.site-shell .philosophy-detail img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.philosophy-visual>span{margin-top:24px}
+body.site-shell .principles-list article{min-height:0;padding:22px 0;gap:22px}
+body.site-shell .principles-list h3{margin-bottom:10px}
+body.site-shell .instagram-live{max-width:640px;margin:0 auto}
+.instagram-live iframe{display:block;width:100%;height:740px;border:1px solid #d6e1e8;border-radius:4px;background:white}
+body.site-shell .instagram-live p{font-size:12px;text-align:center;margin:20px 0}.instagram-live p a{text-decoration:underline;text-underline-offset:4px}
+.team-profile{display:block}.team-profile:focus-visible{outline-offset:8px}
+#founder,#team{scroll-margin-top:110px}
+@media(max-width:767px){body.site-shell .studio-philosophy{grid-template-columns:1fr;gap:24px}body.site-shell .philosophy-visual{padding:16px 0 20px}.philosophy-main{margin-left:5%;width:95%}.philosophy-detail{width:27%;margin-top:-5%}body.site-shell .about-complete section h2{font-size:28px}.instagram-live iframe{height:650px}}
+@media(prefers-reduced-motion:reduce){.philosophy-main,.philosophy-detail{transform:none;will-change:auto}}
+/* October follow-up: balanced feature, shared blue-grey canvas and offset imagery. */
+.featured-project-band{background:linear-gradient(180deg,#fff,#e5eef3 22%,#e5eef3 78%,#fff)}
+.philosophy-principles-band{background:#fff}
+body.site-shell .about-complete .studio-philosophy{grid-template-columns:1fr 1.15fr;gap:clamp(32px,5vw,72px);padding-block:48px 24px;align-items:center;background:transparent;box-shadow:none;clip-path:none}
+body.site-shell .studio-philosophy .philosophy-copy{grid-column:1;grid-row:1}
+body.site-shell .studio-philosophy .philosophy-visual{grid-column:2;grid-row:1;padding:44px 0 32px;min-height:380px}
+body.site-shell .philosophy-main{width:74%;margin:0 0 0 auto;transform:translateY(var(--philosophy-shift));transition:transform .65s cubic-bezier(.22,1,.36,1)}
+body.site-shell .philosophy-main img{aspect-ratio:5/4;object-fit:cover;object-position:50% 65%;background:#fff}
+body.site-shell .philosophy-detail{position:relative;width:38%;margin:-20% 0 0;transform:translateY(calc(var(--philosophy-shift) * -.45));transition:transform .8s cubic-bezier(.22,1,.36,1);box-shadow:0 16px 30px #203e5220}
+body.site-shell .philosophy-detail img{aspect-ratio:4/5;object-fit:cover}
+body.site-shell .philosophy-visual>span{margin-top:18px}
+body.site-shell .about-complete .studio-principles{padding-block:24px 56px;background:transparent}
+body.site-shell .about-instagram.instagram-refined{background:radial-gradient(ellipse at 50% 49%,#294e653b 0%,#294e6520 35%,#294e650c 56%,transparent 74%),#fff;padding-block:48px 64px}
+body.site-shell .instagram-refined .about-instagram-heading{border:0;padding-top:0;display:block}
+body.site-shell .instagram-live{max-width:640px;background:transparent;padding:0;border-radius:0;box-shadow:none;font-family:var(--sans)}
+.instagram-account-heading{color:#294e65;padding:0 4px 22px}.instagram-account-heading>span{font-size:24px;font-weight:700;letter-spacing:-.035em}
+body.site-shell .instagram-account-heading p{color:#294e65;margin:4px 0 0;font-size:13px}
+body.site-shell .instagram-live>p,body.site-shell .instagram-live>p a{color:#294e65}
+body.site-shell .instagram-live iframe{height:670px;border:0;background:#fff}
+@media(max-width:767px){body.site-shell .about-complete .studio-philosophy{grid-template-columns:1fr;padding-block:40px 16px;gap:16px}body.site-shell .studio-philosophy .philosophy-copy{grid-column:1;grid-row:1}body.site-shell .studio-philosophy .philosophy-visual{grid-column:1;grid-row:2;min-height:0;padding:24px 0 16px}body.site-shell .about-complete .studio-principles{padding-block:20px 40px}body.site-shell .philosophy-main{width:80%}body.site-shell .philosophy-detail{width:34%;margin-top:-20%}body.site-shell .instagram-live iframe{height:560px}}
+@media(prefers-reduced-motion:reduce){body.site-shell .philosophy-main,body.site-shell .philosophy-detail{transform:none;transition:none}}
+/* Keep the established blue text throughout the edited About sections. */
+body.site-shell .about-complete :is(section p,section figcaption,.philosophy-footnote,.philosophy-visual>span,.material-node,.principles-list article>span){color:#294e65}
+
+.philosophy-band{background:#fff}
+.principles-band{background:linear-gradient(180deg,#fff,#e3ebf0 20%,#e3ebf0 80%,#fff)}
+body.site-shell .home-page{--ink:#294e65;color:#294e65}
+body.site-shell .home-page :is(h2,h3,.founder-copy p,.team-caption p,.service-row p,.why-reasons p,.journey-details p,.journey-details h3,.founder-signature){color:#294e65}
+body.site-shell .home-page h2 em{color:inherit}
+
+/* Philosophy: center the inset photo on the main image, with its own caption. */
+body.site-shell .studio-philosophy .philosophy-copy>p{text-align:justify;text-align-last:left;max-width:none}
+body.site-shell .studio-philosophy .philosophy-visual{position:relative;padding:0;min-height:0;align-self:end;margin-bottom:16px}
+body.site-shell .philosophy-main{width:80%;margin:0 0 0 auto}
+body.site-shell .philosophy-main figcaption{text-align:center;font-size:10px;line-height:1.6;letter-spacing:.08em;margin-top:16px;color:#294e65;white-space:normal}
+body.site-shell .philosophy-detail{position:absolute;left:0;top:calc((100% - 32px)/2);width:34%;margin:0;translate:0 -50%}
+@media(max-width:767px){body.site-shell .studio-philosophy .philosophy-visual{margin:12px 0 0;align-self:auto}body.site-shell .philosophy-main{width:80%}body.site-shell .philosophy-main figcaption{font-size:8px;letter-spacing:.04em}body.site-shell .philosophy-detail{width:32%}}
+
+/* Leave a clear gap above Philosophy and keep the inset outside the group photo. */
+.philosophy-band{margin-top:56px}
+body.site-shell .philosophy-main{width:72%}
+body.site-shell .philosophy-detail{width:25%;left:0}
+@media(max-width:767px){.philosophy-band{margin-top:36px}body.site-shell .philosophy-main{width:72%}body.site-shell .philosophy-detail{width:25%}}
+/* Slightly overlap the inset with the empty left edge of the main photograph. */
+body.site-shell .philosophy-detail{width:28.5%;left:0}
+@media(max-width:767px){body.site-shell .philosophy-detail{width:28.5%}}
+/* About 2 cm overlap on desktop, scaled down for smaller screens. */
+body.site-shell .philosophy-detail{left:calc(28% - 28.5% + clamp(24px,5.25vw,76px))}
+@media(max-width:767px){body.site-shell .philosophy-detail{left:calc(28% - 28.5% + clamp(24px,6vw,40px))}}
+/* About 0.5 cm of overlap at the left edge, independent of viewport width. */
+body.site-shell .philosophy-detail{left:calc(28% - 28.5% + .5cm)}
+
+/* Subtle image motion shared across team sections and the featured project. */
+body.site-shell .team-profile .people-placeholder { overflow:hidden; }
+body.site-shell .team-profile .people-placeholder img { transition:transform .65s cubic-bezier(.22,1,.36,1); transform:scale(1); }
+body.site-shell .best-project-photo img { transform:translate3d(0,var(--featured-shift,0px),0) scale(1.065); }
+
+@media(hover:hover) and (pointer:fine){body.site-shell .team-profile:hover .people-placeholder img { transform:scale(1.035); }}
+body.site-shell .team-profile:focus-visible .people-placeholder img { transform:scale(1.035); }
+
+@media(prefers-reduced-motion:reduce){body.site-shell .team-profile .people-placeholder img,body.site-shell .best-project-photo img,body.site-shell .best-project-copy .text-link { transition:none;transform:none!important; }}

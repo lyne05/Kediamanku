@@ -1,0 +1,82 @@
+---
+import {projects} from '../data/projects';
+import {servicePages,type ServicePage} from '../data/services';
+import {interiorConcepts,conceptsForService} from '../data/interior-concepts';
+interface Props {page:ServicePage}
+const {page}=Astro.props;
+const examples=page.examples.map(example=>({...example,project:projects.find(project=>project.slug===example.slug)})).filter((example): example is typeof example & {project:(typeof projects)[number]}=>!!example.project);
+const related=page.related.map(key=>servicePages[key]);
+const concepts=(conceptsForService[page.path]||[]).map(key=>interiorConcepts[key]);
+const conceptHeading=page.category==='arsitektur'?'Homes we can shape.':'Spaces we can create.';
+const conceptDescription=page.category==='arsitektur'?'Gambaran konsep arsitektur yang dapat disesuaikan dengan kondisi lahan, bangunan, dan kebutuhan Anda.':'Gambaran elemen interior yang dapat disesuaikan dengan ukuran dan kebutuhan hunian Anda.';
+---
+<div class="residential-page">
+ <header class="half-photo-hero service-photo-hero" aria-labelledby="service-title"><img src={'/images/'+page.image} alt="" width="1800" height="1200" fetchpriority="high"/><div class="container"><span class="eyebrow">{page.label}</span><div class="project-masthead-grid"><h1 id="service-title"><strong>{page.heading}</strong><br/><span>{page.accent}</span></h1><p>{page.description}</p></div></div></header>
+ <section class="service-scope" aria-labelledby="service-scope-title"><div class="container"><div class="rh-heading scope-heading" data-page-reveal><div><span class="eyebrow">SERVICE SCOPE</span><h2 id="service-scope-title">Designed around your needs.</h2></div></div><div class="scope-stage" data-page-reveal data-scope-stage data-expanded="true"><button class="scope-orb" type="button" data-scope-trigger aria-expanded="true" aria-controls="scope-details"><span class="scope-orbit" aria-hidden="true"><i></i><i></i><i></i></span><span class="scope-orb-copy"><small>DESIGN / MAKE / CREATE</small><strong>Your space.<br/>Our expertise.</strong><span class="scope-hover-hint">Hover to explore</span><span class="scope-tap-hint">Tap to explore</span></span></button><div class="scope-details" id="scope-details"><div class="scope-close-row"><span>OUR SCOPE</span><button type="button" data-scope-close aria-label="Close service details">Close</button></div>{page.scope.map(([title,description],i)=><article><span class="scope-step">0{i+1}</span><h3>{title}</h3><p>{description}</p></article>)}</div></div></div></section>
+ {concepts.length>0&&<section class="service-concepts" aria-labelledby="service-concepts-title"><div class="container"><div class="rh-heading" data-page-reveal><div><span class="eyebrow">DESIGN IN 3D</span><h2 id="service-concepts-title">{conceptHeading}</h2></div><p>{conceptDescription}</p></div><div class:list={['service-concept-grid',concepts.length===1&&'single-concept']}>{concepts.map((concept,i)=><article data-page-reveal style={'--delay:'+i*80+'ms'}><img src={concept.image} alt={'Ilustrasi konsep 3D '+concept.name.toLowerCase()} width="1200" height="900" loading="lazy"/><div><h3>{concept.name}</h3><p>{concept.description}</p></div></article>)}</div><p class="concept-disclosure" data-page-reveal>Ilustrasi konsep 3D dibuat dengan AI sebagai gambaran layanan, bukan dokumentasi proyek atau desain final.</p></div></section>}
+ {examples.length > 0 && <section class="rh-projects" aria-labelledby="rh-project-title"><div class="container"><div class="rh-heading" data-page-reveal><div><span class="eyebrow">SELECTED WORK</span><h2 id="rh-project-title">From concept to completion.</h2></div></div><p class="rh-project-intro" data-page-reveal>{page.projectIntro}</p><div class="rh-project-grid">{examples.map((example,i)=><div class="service-reveal-item" data-page-reveal style={'--delay:'+i*90+'ms'}><a class="rh-project" href={'/projects/'+example.slug}><div class="rh-project-image"><img src={'/images/'+example.project.image} alt={example.work+' di '+example.project.title} width="900" height="1200" loading="lazy"/></div><div class="rh-project-copy"><span class="eyebrow">{example.work}</span><h3>{example.project.title}</h3><p>{example.detail}</p></div></a></div>)}</div></div></section>}
+ <section class="rh-related container" aria-labelledby="rh-related-title"><div class="rh-heading" data-page-reveal><div><span class="eyebrow">EXPLORE OUR SERVICES</span><h2 id="rh-related-title">Find the right fit for your space.</h2></div><p>Temukan layanan untuk ruang yang ingin Anda tata lebih dulu.</p></div><div class:list={['rh-service-list',related.length===2&&'two-services']}>{related.map((service,i)=><div class="service-reveal-item" data-page-reveal style={'--delay:'+i*90+'ms'}><a class="rh-service" href={service.path}><span class="rh-number">0{i+1}</span><img src={'/images/'+service.image} alt="" width="240" height="160" loading="lazy"/><div><h3>{service.label}</h3><p>{service.note}</p></div></a></div>)}</div></section>
+</div>
+<script>
+ document.querySelectorAll<HTMLElement>('[data-scope-stage]').forEach(stage=>{
+  const trigger=stage.querySelector<HTMLButtonElement>('[data-scope-trigger]')!;
+  const details=stage.querySelector<HTMLElement>('.scope-details')!;
+  const close=stage.querySelector<HTMLButtonElement>('[data-scope-close]')!;
+  const hover=matchMedia('(hover:hover) and (pointer:fine)');
+  let preventAutoOpen=false;
+  const dismiss=()=>{preventAutoOpen=true;trigger.focus({preventScroll:true});setOpen(false);};
+  let mobileTransition:Animation|undefined;
+  const setOpen=(open:boolean)=>{
+   if(stage.dataset.expanded===String(open))return;
+   const mobile=matchMedia('(max-width:767px)').matches;
+   const startHeight=details.getBoundingClientRect().height;
+   mobileTransition?.cancel();
+   stage.dataset.expanded=String(open);trigger.setAttribute('aria-expanded',String(open));details.inert=!open;
+   if(mobile&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const endHeight=details.getBoundingClientRect().height;
+    mobileTransition=details.animate([{height:startHeight+'px'},{height:endHeight+'px'}],{duration:650,easing:'cubic-bezier(.22,1,.36,1)'});
+   }
+  };
+  setOpen(false);
+  trigger.addEventListener('pointerenter',()=>{if(hover.matches&&!preventAutoOpen)setOpen(true);});
+  trigger.addEventListener('focus',()=>{if(!preventAutoOpen)setOpen(true);});
+  trigger.addEventListener('click',()=>{preventAutoOpen=false;setOpen(true);});
+  stage.addEventListener('pointerleave',()=>{preventAutoOpen=false;if(hover.matches&&!stage.contains(document.activeElement))setOpen(false);});
+  stage.addEventListener('focusout',()=>{queueMicrotask(()=>{if(!stage.contains(document.activeElement)){preventAutoOpen=false;if(!stage.matches(':hover'))setOpen(false);}});});
+  close.addEventListener('click',dismiss);
+  stage.addEventListener('keydown',event=>{if(event.key==='Escape')dismiss();});
+ });
+</script>
+<style>
+.residential-page{font-family:var(--sans);color:var(--brand-blue);background:var(--ivory)}
+.residential-page h1,.residential-page h2,.residential-page h3,.residential-page p,.residential-page figure{margin:0;font-family:inherit}
+.residential-page p{font-size:14px;line-height:1.85;color:var(--muted)}
+.residential-page h1{font-size:clamp(36px,4vw,56px);font-weight:700;line-height:1.16;letter-spacing:-.035em}
+.residential-page h2{font-size:clamp(27px,2.8vw,38px);font-weight:700;line-height:1.2;letter-spacing:-.035em}
+.residential-page h3{font-size:18px;font-weight:600;line-height:1.4;letter-spacing:-.025em}
+.service-photo-hero h1{margin-top:18px!important}.service-photo-hero h1 span{font-weight:400}
+.service-scope,.service-concepts,.rh-projects,.rh-related{background:linear-gradient(180deg,var(--ivory) 0%,var(--slate-surface) 48%,var(--ivory) 100%);border:0;padding-block:64px}
+.service-concepts{background:var(--ivory)}
+.service-reveal-item{min-width:0;height:100%}
+.rh-related{width:100%;max-width:none}.rh-related>.rh-heading,.rh-related>.rh-service-list{width:min(calc(100% - var(--gutter)*2),var(--max));margin-inline:auto}
+.rh-heading{display:flex;justify-content:space-between;align-items:end;gap:36px;margin-bottom:30px}.rh-heading h2{margin-top:14px}.rh-heading>p{max-width:350px;font-size:13px}.scope-heading{justify-content:center;text-align:center;margin-bottom:12px}
+.scope-stage{position:relative;min-height:350px;isolation:isolate}
+.scope-orb{position:absolute;left:50%;top:50%;width:250px;height:250px;transform:translate(-50%,-50%);border:0;border-radius:50%;padding:28px;background:radial-gradient(circle at 30% 22%,var(--slate-blue),var(--brand-blue) 72%);color:var(--ivory);font:inherit;cursor:pointer;box-shadow:0 22px 65px -32px var(--brand-deep);transition:left .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1);z-index:2}
+.scope-orb-copy{position:relative;display:flex;flex-direction:column;align-items:center;gap:15px}.scope-orb small{font-size:8px;letter-spacing:.12em}.scope-orb strong{font-size:26px;line-height:1.25;letter-spacing:-.035em;font-weight:600}.scope-hover-hint,.scope-tap-hint{font-size:10px;letter-spacing:.02em}.scope-tap-hint{display:none}
+.scope-orbit{position:absolute;inset:-15px;border:1px solid color-mix(in srgb,var(--brand-blue) 24%,transparent);border-radius:50%;animation:scope-orbit-spin 22s linear infinite}.scope-orbit::after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ivory) 55%,transparent)}.scope-orbit i{position:absolute;left:calc(50% - 4px);top:-4px;width:8px;height:8px;border-radius:50%;background:var(--slate-blue)}.scope-orbit i:nth-child(2){left:4%;top:72%}.scope-orbit i:nth-child(3){left:92%;top:72%}
+.scope-stage[data-expanded=true] .scope-orb{left:calc(100% - 140px)}
+.scope-details{position:absolute;left:0;top:50%;width:calc(100% - 330px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;opacity:1;transform:translate(0,-50%);transition:opacity .5s .14s,transform .7s cubic-bezier(.22,1,.36,1)}
+.scope-stage[data-expanded=false] .scope-details{opacity:0;transform:translate(-24px,-50%);pointer-events:none;transition-delay:0s}
+.scope-close-row{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:9px;letter-spacing:.14em}.scope-close-row button{font:inherit;font-size:11px;letter-spacing:0;background:transparent;color:var(--muted);border:0;padding:10px;cursor:pointer}.scope-close-row button:hover{color:var(--brand-blue)}
+.scope-step{display:inline-flex;width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;background:var(--ivory);font-size:10px;color:var(--muted);margin-bottom:18px}.scope-details h3{font-size:17px}.scope-details p{font-size:12px;margin-top:10px}
+@keyframes scope-orbit-spin{to{transform:rotate(360deg)}}
+.service-concept-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 26px}.service-concept-grid article{min-width:0}.service-concept-grid img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:var(--ivory)}.service-concept-grid article>div{padding-top:18px}.service-concept-grid p{font-size:12px;margin-top:8px}.service-concept-grid.single-concept{grid-template-columns:1fr}.single-concept article{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center}.single-concept article>div{padding:0}.single-concept h3{font-size:28px}.residential-page .concept-disclosure{font-size:11px;margin-top:28px;max-width:660px}
+.residential-page .rh-project-intro{font-size:12px;margin-top:-12px;margin-bottom:28px}.rh-project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:stretch}.rh-project-grid:has(>:only-child){grid-template-columns:minmax(0,650px)}
+.rh-project{height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:6px;background:var(--ivory);box-shadow:0 14px 32px -26px var(--brand-deep);transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s}
+.rh-project-image{overflow:hidden}.rh-project-image img{width:100%;height:300px;object-fit:cover;object-position:center;transition:transform .7s cubic-bezier(.22,1,.36,1)}.rh-project-copy{padding:24px}.rh-project-copy>.eyebrow{font-size:9px;letter-spacing:.1em}.rh-project-copy h3{margin-top:10px;font-size:18px}.rh-project-copy p{font-size:12px;margin-top:10px}
+.rh-project:is(:hover,:focus-visible){transform:translateY(-8px);box-shadow:0 22px 42px -26px var(--brand-deep)}.rh-project:is(:hover,:focus-visible) img{transform:scale(1.045)}
+.rh-service-list.two-services{grid-template-columns:repeat(2,minmax(0,1fr))}.rh-service-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.rh-service{height:100%;position:relative;display:flex;flex-direction:column;padding:16px 16px 24px;background:var(--ivory);border:0;border-radius:4px;box-shadow:0 12px 28px -28px var(--brand-deep);transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s}.rh-service:is(:hover,:focus-visible){transform:translateY(-8px);box-shadow:0 22px 42px -26px var(--brand-deep)}.rh-number{font-size:10px;color:var(--muted);letter-spacing:.06em}.rh-service>.rh-number{margin-bottom:14px}.rh-service img{width:100%;height:220px;object-fit:cover}.rh-service h3{position:relative;display:inline-block;width:fit-content;font-size:23px;margin-top:20px;padding-bottom:7px}.rh-service h3::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.22,1,.36,1)}.rh-service:is(:hover,:focus-visible) h3::after{transform:scaleX(1)}.rh-service p{font-size:12px;margin-top:8px}
+@media(max-width:1000px) and (min-width:701px){.scope-orb{width:190px;height:190px}.scope-orb strong{font-size:22px}.scope-stage[data-expanded=true] .scope-orb{left:calc(100% - 105px)}.scope-details{width:calc(100% - 240px);gap:15px}.scope-details h3{font-size:15px}.scope-details p{font-size:11px}.scope-orb small{font-size:7px}.rh-project-grid{gap:20px}.rh-project-image img{height:250px}.rh-service img{height:180px}}
+@media(max-width:700px){.service-scope,.service-concepts,.rh-related,.rh-projects{padding-block:42px}.rh-heading{display:block;margin-bottom:25px}.rh-heading>p{margin-top:15px}.scope-heading{text-align:center;margin-bottom:0}.scope-stage{min-height:310px}.scope-orb{top:150px;width:210px;height:210px}.scope-orb strong{font-size:24px}.scope-hover-hint{display:none}.scope-tap-hint{display:inline}.scope-stage[data-expanded=true] .scope-orb{left:calc(100% - 90px);top:102px;width:160px;height:160px;padding:20px}.scope-stage[data-expanded=true] .scope-orb strong{font-size:19px}.scope-stage[data-expanded=true] .scope-orb small{font-size:6px}.scope-stage[data-expanded=true] .scope-orb-copy{gap:10px}.scope-details{position:relative;top:auto;width:100%;transform:none!important;grid-template-columns:1fr;gap:22px;padding-top:220px}.scope-stage[data-expanded=false] .scope-details{display:none}.scope-step{margin-bottom:10px}.scope-details article{padding:22px;background:var(--ivory);border-radius:4px}.scope-details h3{font-size:18px}.scope-details p{font-size:13px}.service-concept-grid{grid-template-columns:1fr;gap:28px}.single-concept article{grid-template-columns:1fr;gap:20px}.single-concept h3{font-size:23px}.rh-project-grid{grid-template-columns:1fr;gap:26px}.rh-project-image img{height:320px}.rh-project-copy{padding:22px}.rh-service-list,.rh-service-list.two-services{grid-template-columns:1fr;gap:18px}.rh-service{display:grid;grid-template-columns:105px 1fr;gap:18px;padding:14px;align-items:center}.rh-service>.rh-number{display:none}.rh-service img{width:105px;height:115px}.rh-service h3{font-size:20px;margin-top:0}.rh-service p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.scope-orbit{animation:none}.scope-orb,.scope-details,.rh-project,.rh-project-image img,.rh-service,.rh-service h3::after{transition:none}.rh-project:is(:hover,:focus-visible),.rh-service:is(:hover,:focus-visible){transform:none}.rh-project:is(:hover,:focus-visible) img{transform:none}}
+</style>

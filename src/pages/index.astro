@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Testimonials from '../components/home/Testimonials.astro';
+import '../styles/home.css';
+const slides = [
+  {image:'hero-classic-kitchen-hd.jpeg',name:'Kitchen Set',type:'Premium Custom Cabinetry',alt:'Dapur klasik putih Kediamanku dengan meja makan kayu dan jendela lengkung'},
+  {image:'hero-dining-hd.jpeg',name:'Lemari Custom',type:'Made-to-Measure Wardrobe',alt:'Ruang makan Kediamanku dengan kabinet putih dan aksen kayu'},
+  {image:'hero-living-wide-hd.jpeg',name:'Kamar Interior',type:'Calm Bedroom Design',alt:'Ruang keluarga Kediamanku dengan dapur hijau sage dan ruang makan'}
+];
+const services=[
+  {no:'01',title:'Desain Interior',desc:'Kediamanku merancang interior custom yang rapi dan personal untuk hunian modern.',tags:'Rumah · Apartemen · Kamar tidur',href:'/interior',image:'service-interior.jpeg'},
+  {no:'02',title:'Arsitektur',desc:'Dari bentuk bangunan sampai arah cahaya. Desain rumah yang seimbang antara karakter dan kenyamanan.',tags:'Desain rumah · Fasad',href:'/arsitektur',image:'service-architecture-hd.jpeg'},
+  {no:'03',title:'Custom Furniture',desc:'Furnitur custom dan penyimpanan terintegrasi, dari pemilihan material hingga pemasangan.',tags:'Kitchen set · Wardrobe · Built-in',href:'/interior/jasa-kitchen-set',image:'service-furniture.jpeg'},
+  {no:'04',title:'Renovasi & Build',desc:'Menerjemahkan desain menjadi ruang nyata, dari pengembangan gambar hingga pekerjaan di lapangan.',tags:'Renovasi · Pembangunan · Instalasi',href:'/arsitektur/jasa-renovasi-rumah',image:'service-space.jpeg'}
+];
+const projects=[
+  {title:'Kitchen',meta:'Interior / Hunian',detail:'Dapur hangat dengan kabinet yang tertata rapi untuk mendukung berbagai aktivitas harian.',image:'kitchen-sage.jpeg'},
+  {title:'Bedroom',meta:'Interior / Apartemen',detail:'Kamar nyaman dengan panel lembut dan pencahayaan hangat untuk beristirahat.',image:'bedroom-suite.jpeg'},
+  {title:'Living Room',meta:'Interior / Rumah',detail:'Ruang keluarga bernuansa hangat dengan detail panel dan pencahayaan alami.',image:'living-classic.jpeg'}
+];
+const steps=[
+  ['Consultation','Kami membahas ruang, kebutuhan, gaya hidup, pilihan desain, jadwal, dan anggaran Anda.','M9 7h16a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H15l-7 5v-5H7a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3Z M10 13h12 M10 17h8'],
+  ['Survey & Measurement','Tim kami meninjau kondisi ruang, melakukan pengukuran, dan mempelajari kebutuhan teknisnya.','M5 12 23 5l6 17-18 7Z M10 10l2 5 M15 8l2 5 M20 6l2 5 M10 23l13-5'],
+  ['Design Proposal','Kami menyiapkan tata letak, pilihan material, referensi suasana, dan penawaran untuk Anda tinjau.','M20 5H8a2 2 0 0 0-2 2v21a2 2 0 0 0 2 2h16 M11 11h7 M11 16h4 M16 26l2-6L27 11l4 4-9 9Z M25 13l4 4'],
+  ['Production','Furnitur custom Anda diproduksi dengan perhatian pada detail, kualitas material, dan kerapian finishing.','M7 12h20a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2Z M12 12V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4 M5 18h9 M20 18h9 M14 16h6v6h-6Z'],
+  ['Installation & Handover','Tim kami memasang interior di lokasi, memeriksa setiap detail, lalu menyerahkan ruang yang siap digunakan.','M5 15 17 5l12 10 M8 13v16h18V13 M12 22l4 4 7-8']
+];
+const logos=[['takeda.svg','Takeda'],['mitsubishi.svg','Mitsubishi'],['jaya.png','Jaya Konstruksi'],['index.png','Bank Index']];
+---
+<BaseLayout home title="Kediamanku — design+build">
+<div class="home-page" id="top">
+  <section class="hero" aria-label="Inspirasi hunian Kediamanku" data-hero>
+    <div class="hero-gallery">
+      {slides.map((slide,i)=><div class:list={['hero-slide',i===0&&'is-active']} data-slide aria-hidden={i!==0}><img src={`/images/${slide.image}`} alt={slide.alt} width="1800" height="1200" loading="eager" fetchpriority={i===0?'high':'auto'}/></div>)}
+    </div>
+    <div class="hero-shade"></div>
+    <div class="container hero-content">
+      <div class="hero-title"><span class="eyebrow">INTERIOR DESIGN & BUILD</span><h1>Interior Custom Rapi<br/><em>untuk Rumah Modern</em></h1></div>
+      <div class="hero-intro"><p>Desain, produksi, dan instalasi interior custom untuk rumah yang<br class="hero-description-break"/> terasa tenang, presisi, dan siap dihuni.</p><a href="/projects" class="hero-link">View Projects</a></div>
+    </div>
+  </section>
+
+  <section class="trust-strip" aria-label="Business partners">
+    <div class="container trust-top"><span class="eyebrow">BUSINESS PARTNERS</span></div>
+    <div class="logo-window" data-logo-window><div class="logo-track">{[0,1].map(copy=><div class="logo-group" aria-hidden={copy===1?'true':undefined}>{logos.map(([file,name],i)=><div class={`logo-mark logo-mark-${i}`}><span class={`partner-emblem partner-emblem-${i}`} aria-hidden="true"><img src={`/images/partners/${file}`} alt="" width="220" height="64" loading="lazy"/></span><div><strong>{name}</strong><small>BUSINESS PARTNERS</small></div></div>)}</div>)}</div></div>
+  </section>
+
+  <section class="section intro" id="filosofi">
+    <div class="container intro-grid">
+      <div class="intro-copy"><span data-reveal class="eyebrow section-label">OUR COMMITMENT</span><h2 data-reveal>Why Kediamanku?</h2><div class="why-reasons">
+<article data-reveal><h3>Committed to Quality</h3><p>Setiap sudut hasil kerja kami melalui <em>quality control</em> ketat agar klien mendapat hasil terbaik.</p></article>
+<article data-reveal><h3>Design Centric</h3><p>Desain personal sesuai kebutuhan dan preferensi Anda untuk meningkatkan kualitas hidup.</p></article>
+<article data-reveal><h3>Brand &amp; Track Record Proven</h3><p>Hasil kerja terdokumentasi, kantor dapat dikunjungi, dan PT kami terdaftar di Kementerian Hukum &amp; HAM.</p></article>
+</div></div>
+      <figure class="intro-media" data-reveal="image"><div class="image-frame"><img src="/images/commitment-detail.jpeg" alt="Detail ruang makan Kediamanku dengan panel dinding dan material marmer" width="1400" height="1750" loading="lazy"/></div></figure>
+    </div>
+  </section>
+
+  <section id="founder" class="section founder-section"><div class="container founder-grid"><div class="founder-photo-wrap"><div class="people-placeholder founder-portrait" data-reveal="image"><img src="/images/team/hans-galdino.webp" alt="Hans Galdino, pendiri dan Direktur Utama Kediamanku" width="1800" height="1200" loading="lazy"/></div></div><div class="founder-copy" data-reveal><span class="eyebrow section-label">THE FOUNDER</span><h2>A personal vision.<br/><em>A considered home.</em></h2><p>Hans Galdino adalah pendiri Kediamanku dan seorang profesional dengan latar belakang pendidikan hukum serta MBA. Terinspirasi oleh efisiensi sistem produksi Toyota, ia mendalami manajemen bisnis untuk membangun sistem produksi interior yang efisien.</p><p>Tujuannya adalah memudahkan klien mewujudkan keindahan dalam interior dan arsitektur rumah. Klien cukup menyampaikan visi mereka, sementara tim Kediamanku menangani desain hingga pelaksanaan di lapangan secara profesional.</p><p>Ia percaya bahwa setiap desain yang indah lahir dari kolaborasi tim yang harmonis, didukung oleh sistem produksi yang efektif.</p><div class="founder-signature"><strong>Hans Galdino, S.H., MBA</strong><span>Founder &amp; Managing Director</span></div></div></div></section>
+
+  <section class="section services" id="layanan">
+    <div class="container"><div class="section-heading" data-reveal><div><span class="eyebrow section-label">SERVICES</span><h2>Spaces composed<br/><em>for daily living.</em></h2></div></div>
+      <div class="service-layout"><figure class="service-preview" data-reveal="image"><div class="service-images">{services.map((service,i)=><img src={`/images/${service.image}`} alt={`Ilustrasi ${service.title.toLowerCase()}`} width="1000" height="1200" loading="lazy" class:list={[i===0&&'is-active']} data-service-image aria-hidden={i!==0}/>)}</div><figcaption><span data-service-number>01 / 04</span><span data-service-name>Desain Interior</span></figcaption></figure>
+      <div class="service-list" data-reveal>{services.map((service,i)=><a class:list={['service-row',i===0&&'is-active']} href={service.href} data-service-index={i}><span class="service-no">{service.no}</span><div><h3>{service.title}</h3><p>{service.desc}</p><small>{service.tags}</small></div></a>)}</div></div>
+    </div>
+  </section>
+
+  <section class="section projects-section" id="karya">
+    <div class="container"><div class="section-heading" data-reveal><div><span class="eyebrow section-label">OUR PROJECTS</span><h2>Recent rooms with<br/><em>quieter order.</em></h2></div><a class="line-link" href="/projects">View all</a></div>
+      <div class="project-gallery" data-project-gallery role="region" aria-roledescription="karusel" aria-label="Pilihan proyek" tabindex="0">
+        <div class="project-stage">
+          {projects.map((project,i)=><article class="gallery-card" data-gallery-card data-position={i===0?'center':i===1?'next':'previous'} aria-label={`Proyek ${i+1} dari ${projects.length}: ${project.title}`}>
+            <a class="gallery-image" href={`/contact?project=${encodeURIComponent(project.title)}`} aria-label={`Diskusikan proyek ${project.title}`}><img src={`/images/${project.image}`} alt={project.title} width="1800" height="1200" loading="lazy"/></a>
+            <div class="gallery-copy"><div><span class="eyebrow">{project.meta}</span><h3><a href={`/contact?project=${encodeURIComponent(project.title)}`}>{project.title}</a></h3></div><p>{project.detail}</p></div>
+          </article>)}
+        </div>
+        <div class="gallery-controls"><div class="gallery-dots" role="group" aria-label="Pilih proyek">{projects.map((project,i)=><button type="button" data-gallery-dot={i} aria-label={`Tampilkan ${project.title}`} aria-pressed={i===0}><span></span></button>)}</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section process" id="proses">
+    <div class="container"><div class="center-heading" data-reveal><span class="eyebrow section-label">HOW WE WORK</span><h2>From idea<br/><em>to installation</em></h2></div>
+      <div class="process-journey" data-process-journey>
+        <div class="journey-rail" role="group" aria-label="Pilih tahap pengerjaan">
+          <button class="journey-arrow" data-step-prev type="button" aria-label="Tahap sebelumnya">←</button>
+          <div class="journey-stops">{steps.map(([title,desc,path],i)=><button class="journey-stop" type="button" data-step={i} aria-label={`Tahap ${i+1}: ${title}`} aria-pressed={i===0} aria-controls={`step-detail-${i}`}><span class="journey-orb"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={path}/></svg></span><span class="journey-number">0{i+1}</span></button>)}</div>
+          <button class="journey-arrow" data-step-next type="button" aria-label="Tahap berikutnya">→</button>
+        </div>
+        <ol class="journey-details" aria-live="polite" aria-atomic="true">{steps.map(([title,desc],i)=><li id={`step-detail-${i}`} data-step-detail={i}><span class="eyebrow">STEP 0{i+1} / 05</span><h3>{title}</h3><p>{desc}</p></li>)}</ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section team-section"><div class="container"><div class="section-heading" data-reveal><div><span class="eyebrow section-label">OUR TEAM</span><h2>The people behind<br/><em>your home.</em></h2></div></div><div class="team-grid">
+<a class="team-profile" data-reveal href="/tentang-kami/?team=donna-bella#team"><div class="people-placeholder"><img src="/images/team/donna-bella.webp" alt="Donna Bella, Project Director" width="1800" height="1200" loading="lazy"/></div><div class="team-caption"><h3>Donna Bella, S.T., BSc</h3><p>Project Director</p></div></a>
+<a class="team-profile" data-reveal href="/tentang-kami/?team=genoveva-chintya#team"><div class="people-placeholder"><img src="/images/team/genoveva-chintya.webp" alt="Genoveva Chintya, Creative Director" width="1800" height="1013" loading="lazy"/></div><div class="team-caption"><h3>Genoveva Chintya, S.Ds., MBA</h3><p>Creative Director</p></div></a>
+</div></div></section>
+
+  <Testimonials />
+
+</div>
+<script src="../scripts/home.ts"></script>
+</BaseLayout>

@@ -1,0 +1,49 @@
+/* These revisions apply only to phone layouts; desktop rules stay intact. */
+@media (max-width: 767px) {
+  body.site-shell .home-page .intro-media { grid-row: 1; }
+
+  /* Let the selected project's full description determine the stage height. */
+  body.site-shell .project-gallery.is-enhanced .project-stage { display: grid; height: auto; }
+  body.site-shell .project-gallery.is-enhanced .gallery-card { grid-area: 1 / 1; position: relative; left: auto; width: 100%; min-width: 0; }
+  body.site-shell .project-gallery.is-enhanced .gallery-card[data-position] { transform: none; }
+  body.site-shell .project-gallery.is-enhanced .gallery-card:not([data-position=center]) { visibility: hidden; pointer-events: none; }
+  body.site-shell .project-gallery .gallery-copy { display: block; padding-bottom: 16px; }
+  body.site-shell .project-gallery .gallery-copy p { margin-top: 12px; max-height: none; overflow: visible; }
+
+  body.site-shell footer.studio-footer .footer-directory { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  body.site-shell footer.studio-footer .footer-directory .footer-column { min-width: 0; }
+  body.site-shell footer.studio-footer .footer-directory a { font-size: 11px; overflow-wrap: anywhere; }
+
+  body.site-shell .service-scope { overflow-x: clip; }
+  body.site-shell .service-scope .scope-stage { min-width: 0; }
+  body.site-shell .service-scope .scope-orb,
+  body.site-shell .service-scope .scope-stage[data-expanded=true] .scope-orb { left: 50%; top: 150px; width: 210px; height: 210px; padding: 28px; }
+  body.site-shell .service-scope .scope-stage[data-expanded=true] .scope-orb strong { font-size: 24px; }
+  body.site-shell .service-scope .scope-stage[data-expanded=true] .scope-orb small { font-size: 8px; }
+  body.site-shell .service-scope .scope-details { position: relative; top: auto; width: 100%; transform: none !important; display: grid; grid-template-columns: 1fr; box-sizing: border-box; min-width: 0; padding-top: 300px; overflow: hidden; transition: opacity .45s ease; }
+  body.site-shell .service-scope .scope-stage[data-expanded=false] .scope-details { display: grid; height: 300px; opacity: 0; }
+  body.site-shell .service-scope .scope-stage[data-expanded=true] .scope-details { height: auto; opacity: 1; }
+  body.site-shell .service-scope .scope-orb-copy { gap: 15px !important; }
+
+  body.site-shell .villa-project .villa-overview { display: flex; flex-direction: column; align-items: stretch; }
+  body.site-shell .villa-project .villa-thumbnail { order: -1; }
+  body.site-shell .villa-project .villa-story-paragraph { width: auto; max-width: 100%; }
+  body.site-shell .villa-progress-copy h2,
+  body.site-shell .villa-progress-copy p { display: none; }
+  body.site-shell .villa-progress-section .villa-progress-row { height: auto; align-items: flex-start; }
+  body.site-shell .villa-progress-section .villa-progress-photo:nth-child(n) { overflow: hidden; }
+  body.site-shell .villa-project .villa-progress-section .villa-progress-photo figcaption { display: none !important; }
+  body.site-shell .villa-project .villa-progress-section .villa-progress-photo.is-expanded figcaption { display: block !important; margin-top: 12px; white-space: normal; }
+
+  /* Flatten the copy wrapper so the image can sit between heading and prose. */
+  body.site-shell .about-complete .studio-philosophy { display: flex; flex-direction: column; align-items: stretch; }
+  body.site-shell .studio-philosophy .philosophy-copy { display: contents; }
+  body.site-shell .studio-philosophy .philosophy-copy > .eyebrow { order: 0; }
+  body.site-shell .studio-philosophy .philosophy-copy > h2 { order: 1; margin-bottom: 0; }
+  body.site-shell .studio-philosophy .philosophy-visual { order: 2; margin-bottom: 24px; }
+  body.site-shell .studio-philosophy .philosophy-copy > p { order: 3; margin: 0 0 12px; }
+
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  body.site-shell .service-scope .scope-details { transition: none; }
+}

@@ -1,0 +1,36 @@
+---
+const reviews = [
+  {name:'Ibu Susi',location:'Citra Garden, Jakarta',image:'susi',quote:'Kesan-pesan saya overall semuanya oke. Kualitasnya bagus, service-nya, desainnya, pelayanan dari marketing-nya, semuanya oke.'},
+  {name:'Ibu Wulan',location:'Bintaro, Tangerang Selatan',image:'wulan',quote:'Hasilnya, kesannya bagus. Pengecatannya rapi, kerjaannya semua rapi. Overall saya suka dengan hasilnya.'},
+  {name:'Mrs Putri',location:'Parung Panjang, Bogor',image:'putri',quote:'So far bagus, hasilnya sesuai, fleksibel juga. Milih-milih warnanya itu dibantuin, trus kalau misalnya ada yang nggak sreg, disampein, langsung dikerjain. Dan timnya ngejagain, semuanya bisa dipercaya lah.'}
+];
+---
+<section class="client-stories section" aria-labelledby="stories-title">
+  <div class="container">
+    <header class="stories-heading" data-reveal>
+      <div><span class="eyebrow section-label">TESTIMONIALS</span><h2 id="stories-title">Trusted by homeowners<br/><em>for refined interiors.</em></h2></div>
+    </header>
+    <div class="stories-layout">
+      <figure class="stories-room" data-reveal="image">
+        <img src="/images/review-cabinet-hd.jpeg" alt="Ilustrasi ruang keluarga dengan kabinet built-in" width="1800" height="1200" loading="lazy"/>
+      </figure>
+      <div class="stories-reviews">
+        {reviews.map((review,i)=><article class:list={['story-review',`story-review-${i+1}`]} data-reveal style={`--story-delay:${i*90}ms`}>
+          <span class="story-quote" aria-hidden="true">“</span>
+          <blockquote>{review.quote}</blockquote>
+          <div class="story-person"><img src={`/images/testimonial-${review.image}.jpeg`} alt="" width="64" height="64" loading="lazy"/><div><h3>{review.name}</h3><p>{review.location}</p></div></div>
+        </article>)}
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+.client-stories{background:linear-gradient(180deg,#fff 0%,#edf3f6 28%,#edf3f6 82%,#fff 100%);padding-block:76px}
+:global(body.site-shell .home-page) .client-stories{padding-block:76px}
+.stories-heading{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:42px}.stories-heading h2{margin:16px 0 0}.stories-heading>p{font-size:13px;line-height:1.8;color:#607684;max-width:300px;margin:0 0 6px}
+.stories-layout{position:relative;min-height:560px;display:grid;grid-template-columns:1fr 1fr;align-items:center}.stories-room{position:absolute;left:29%;top:0;bottom:0;width:41%;margin:0;overflow:hidden;border-radius:6px;background:#dce6ed}.stories-room img{width:100%;height:100%;object-fit:cover}.stories-room figcaption{position:absolute;left:16px;bottom:16px;padding:7px 10px;background:#ffffffdf;color:#536e80;font-size:9px;letter-spacing:.04em}
+.stories-reviews{position:relative;z-index:1;display:contents}.story-review{width:min(100%,430px);box-sizing:border-box;padding:25px 27px 24px 24px;background:#fffffff2;border:1px solid #e0e8ed;border-radius:5px;box-shadow:0 18px 44px -24px #173b5355;backdrop-filter:blur(3px);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}.story-review:hover{transform:translateY(-3px);box-shadow:0 22px 48px -22px #173b5366}.story-review-1{grid-column:2;grid-row:1;justify-self:end;align-self:start;margin-top:24px}.story-review-2{grid-column:1;grid-row:1;justify-self:start;align-self:center;margin-top:5px}.story-review-3{grid-column:2;grid-row:1;justify-self:end;align-self:end;margin-bottom:24px}.story-quote{position:absolute;left:-15px;top:24px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#294e65;color:#fff;font:700 19px Georgia,serif;box-shadow:0 4px 12px #173b5333}.story-review blockquote{font-size:14px;line-height:1.8;letter-spacing:0;margin:0 0 17px;color:#425d70}.story-person{display:flex;gap:12px;align-items:center}.story-person img{width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0}.story-person h3{font-size:12px;font-weight:600;margin:0;color:#294e65}.story-person p{font-size:10px;line-height:1.5;margin:4px 0 0;color:#607684}.stories-note{font-size:9px;line-height:1.7;color:#607684;text-align:right;margin:12px 0 0 auto;max-width:390px}
+@media(max-width:800px){.stories-layout{min-height:620px}.stories-room{left:17%;width:66%;height:430px;top:0;bottom:auto}.story-review{width:min(72%,410px);padding:22px}.story-review-1{margin-top:22px}.story-review-2{margin-top:10px}.story-review-3{margin-bottom:8px}}
+@media(max-width:600px){.client-stories{padding-block:56px}:global(body.site-shell .home-page) .client-stories{padding-block:56px}.stories-heading{display:block;margin-bottom:30px}.stories-heading>p{margin-top:18px}.stories-layout{display:flex;flex-direction:column;align-items:stretch;gap:14px;min-height:0}.stories-room{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:4/3}.stories-reviews{display:flex;flex-direction:column;gap:14px;margin-top:-42px;padding-inline:12px}.story-review,.story-review-1,.story-review-2,.story-review-3{width:100%;margin:0;padding:22px 20px 20px 24px}.story-review-2{margin-left:0}.story-review blockquote{font-size:13px}.stories-note{text-align:left;margin:14px 0 0}}
+@media(prefers-reduced-motion:reduce){.story-review{transition:none}}
+</style>

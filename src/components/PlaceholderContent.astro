@@ -1,0 +1,33 @@
+---
+const { kind='interior' } = Astro.props;
+const key=String(kind).toLowerCase();
+const isInsight=key.startsWith('insight');
+const isAbout=key==='tentang kami';
+const isArchitecture=/arsitek|arsitektur|renovasi|fasad/.test(key);
+const isFurniture=/kitchen|wardrobe/.test(key);
+const interiors=[['Interior rumah','/interior/jasa-interior-rumah'],['Apartemen','/interior/jasa-interior-apartemen'],['Kitchen set','/interior/jasa-kitchen-set'],['Wardrobe','/interior/jasa-wardrobe'],['Kamar tidur','/interior/jasa-interior-kamar-tidur']];
+const architecture=[['Desain rumah','/arsitektur/jasa-arsitek-rumah'],['Renovasi','/arsitektur/jasa-renovasi-rumah'],['Desain fasad','/arsitektur/jasa-desain-fasad-rumah']];
+const insightCards: Record<string,string[][]>={
+  'insight interior':[['Function First','Every layout starts with how the space will be used every day.'],['Daily function','Bedside, lighting, circulation, and storage details are planned together.'],['Refined Details','Small proportions, edges, lighting, and finishes carry the premium feel.']],
+  'insight arsitektur':[['Pahami lahan Anda','Arah matahari, kondisi sekitar, dan akses menjadi pertimbangan awal. Kebutuhan penghuni kemudian diterjemahkan ke dalam organisasi ruang.'],['Rencanakan hubungan ruang','Pikirkan area yang perlu berdekatan dan area yang membutuhkan privasi. Hubungan antarruang sama pentingnya dengan luas masing-masing ruang.'],['Pertimbangkan jangka panjang','Diskusikan kemungkinan perubahan kebutuhan keluarga. Perencanaan awal membantu rumah tetap relevan ketika cara hidup Anda berubah.']],
+  'insight material':[['Premium plywood','Stable cabinet base for custom production.'],['Matte HPL','Warm neutral panels with clean, durable surfaces.'],['Soft-close hardware','Drawer and door system with quieter operation.']],
+  'insight renovasi':[['Tentukan prioritas','Pisahkan kebutuhan utama dari keinginan tambahan. Daftar prioritas membantu diskusi ruang lingkup dan alokasi anggaran lebih terarah.'],['Kenali kondisi eksisting','Dokumentasikan keadaan ruang dan diskusikan pemeriksaan kondisi bangunan sebelum menentukan pekerjaan. Perubahan desain perlu mempertimbangkan kondisi yang ada.'],['Rencanakan aktivitas selama pekerjaan','Bicarakan akses, penyimpanan barang, dan aktivitas penghuni. Persiapan ini membantu keseharian tetap tertata selama renovasi berlangsung.']]
+};
+const cards=isInsight ? (insightCards[key] || insightCards['insight interior']) : isAbout ? [
+ ['Function First','Every layout starts with how the space will be used every day.'],
+ ['Refined Details','Small proportions, edges, lighting, and finishes carry the premium feel.'],
+ ['Honest Communication','We keep expectations clear from consultation to installation.']
+] : [
+ ['Service Overview',isFurniture?'Custom interiors shaped through proportion, material, function, and careful installation.':isArchitecture?'Kebutuhan penghuni, karakter lahan, dan hubungan antarruang menjadi dasar merancang rumah. Bentuk dan fungsi dipertimbangkan bersama.':'Kediamanku creates refined custom interiors for modern homes.'],
+ ['Materials & finishing',isFurniture?'Our material direction focuses on warm tones, durable surfaces, clean hardware, and refined lighting details.':isArchitecture?'Tata ruang, fasad, pencahayaan, serta pilihan material direncanakan sebagai satu kesatuan. Cakupan pekerjaan disesuaikan dengan kebutuhan proyek.':'Our material direction focuses on warm tones, durable surfaces, clean hardware, and refined lighting details.'],
+ ['Project gallery','Explore selected Kediamanku interiors crafted for real homes, daily function, and refined details.']
+];
+const links=isArchitecture?architecture:interiors;
+---
+<section class="section content-block">
+  <div class="container">
+    <div class="content-head" data-page-reveal><span class="eyebrow">{isInsight?'Catatan untuk hunian Anda':isAbout?'PRINCIPLES':'SERVICE OVERVIEW'}</span><h2 class="h2">{isInsight?'Hal kecil yang layak':'What we'}<br/><em>{isInsight?'dipikirkan sejak awal.':'design and build'}</em></h2></div>
+    <div class="cards">{cards.map(([title,description],i)=><article data-page-reveal style={`--delay:${i*70}ms`}><span class="card-number">0{i+1}</span><h3>{title}</h3><p>{description}</p>{!isInsight&&!isAbout&&i===1&&<div class="scope-links">{links.map(([label,href])=><a href={href}>{label}</a>)}</div>}{!isInsight&&!isAbout&&i===2&&<a class="text-link" href="/projects">View Projects</a>}</article>)}</div>
+  </div>
+</section>
+<section class="section cta-mini"><div class="container" data-page-reveal><div><span class="eyebrow">START YOUR INTERIOR PROJECT</span><h2 class="h2">Ready to transform<br/><em>your home?</em></h2></div><a class="btn btn-primary" href="/contact">Book Consultation</a></div></section>

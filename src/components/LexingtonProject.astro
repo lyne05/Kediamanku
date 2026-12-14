@@ -1,0 +1,62 @@
+---
+const progress = [
+  [6, 'Persiapan jalur instalasi'],
+  [8, 'Pemasangan pintu geser'],
+  [1, 'Instalasi di dalam kabinet'],
+  [2, 'Perakitan modul kabinet'],
+  [3, 'Penyelesaian panel dan detail'],
+] as const;
+const photo = (n: number) => `/images/projects/lexington/lexington-${String(n).padStart(2,'0')}.jpg`;
+---
+<article class="lex-editorial">
+  <header class="lex-opening">
+    <a class="lex-index" href="/projects/">Our Projects</a>
+    <div class="lex-project-heading"><h1>Lexington Residence</h1><p>Interior apartemen / Bintaro, Jakarta Selatan</p></div>
+    <figure class="lex-main-photo"><img src={photo(4)} alt="Detail kabinet dan rak bercahaya Lexington Residence" width="1080" height="1920" fetchpriority="high"/></figure>
+    <div class="lex-title-strip"><span>Interior / Apartemen</span><span class="lex-cover-caption">Kabinet built-in & pencahayaan hangat</span><a href="#lex-gallery" aria-label="Jelajahi galeri Lexington">↓</a></div>
+  </header>
+
+  <section class="lex-introduction" aria-label="Tentang Lexington Residence">
+    <p class="lex-kicker">Bintaro, Jakarta Selatan</p>
+    <h2 class="lex-summary">Ruang yang tertata,<br/>detail yang personal.</h2>
+    <p class="lex-description">Kabinet built-in berwarna biru keabu-abuan, rak terbuka dengan pencahayaan hangat, dan pintu geser kayu. Sebuah rangkaian elemen yang menyatukan penyimpanan dan karakter ruang.</p>
+  </section>
+
+  <section class="lex-gallery" id="lex-gallery" aria-labelledby="lex-results-title">
+    <div class="lex-gallery-heading"><div><span class="lex-kicker">01 / Hasil akhir</span><h2 id="lex-results-title">A considered space.</h2></div><span>01 — 02</span></div>
+    <div class="lex-diptych">
+      <figure><img src={photo(5)} alt="Hasil kabinet Lexington dengan rak terbuka bercahaya dan meja kayu" width="1080" height="1920" loading="lazy"/><figcaption>01 / Kabinet & rak terbuka</figcaption></figure>
+      <figure><img src={photo(7)} alt="Hasil panel kabinet Lexington dan lampu gantung beraksen emas" width="2160" height="3840" loading="lazy"/><figcaption>02 / Panel & pencahayaan</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="lex-making" aria-labelledby="lex-making-title">
+    <header class="lex-making-heading"><p class="lex-kicker">02 / Proses pengerjaan</p><h2 id="lex-making-title">In the making.</h2><p>Dari persiapan instalasi hingga penyelesaian kabinet.<br/>Lima momen dari proses pengerjaan Lexington.</p></header>
+    <div class="lex-process-grid">{progress.map(([n,caption],i)=><figure><img src={photo(n)} alt={caption+' di Lexington Residence'} width="1080" height="1920" loading="lazy"/><figcaption><span>{String(i+1).padStart(2,'0')}</span>{caption}</figcaption></figure>)}</div>
+  </section>
+
+  <footer class="lex-project-end"><div><span class="lex-kicker">Lexington Residence</span><p>Interior apartemen<br/>Bintaro, Jakarta Selatan</p></div><nav aria-label="Navigasi proyek"><a href="/projects/">← Semua proyek</a><a href="/contact/?project=Lexington%20Residence">Diskusikan ruang Anda ↗</a></nav></footer>
+</article>
+<style>
+/* Visual values follow Home; composition follows the portrait portfolio references. */
+.lex-editorial{color:var(--ink);background:var(--paper);font-family:inherit}
+.lex-editorial figure{margin:0}.lex-editorial img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;background:var(--sand)}
+.lex-editorial h1,.lex-editorial h2{font-family:inherit;color:var(--forest);font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+.lex-editorial h1{font-size:clamp(34px,4vw,58px);line-height:1.13;margin:20px 0 14px}
+.lex-editorial h2{font-size:clamp(28px,2.55vw,36px);line-height:1.24;margin:12px 0 20px}
+.lex-editorial p{font-size:15px;line-height:1.9;color:var(--muted)}
+.lex-index,.lex-kicker{font-size:10px!important;line-height:1.6!important;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--forest)!important}
+.lex-opening{position:relative;padding:38px var(--gutter) 0;background:linear-gradient(180deg,#edf3f6 0%,#fff 72%)}
+.lex-index{display:block;width:fit-content;margin:0 auto;text-align:center}.lex-project-heading{text-align:center;margin-bottom:30px}.lex-project-heading p{font-size:12px;margin:0}
+.lex-main-photo{width:min(100%,420px);margin-inline:auto!important}
+.lex-title-strip{width:min(100%,1040px);margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:22px 0 24px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+.lex-title-strip>a{justify-self:end;color:var(--forest);font-size:23px;padding:8px 14px}.lex-cover-caption{text-align:center}
+.lex-introduction{max-width:600px;width:calc(100% - 2 * var(--gutter));margin:0 auto;text-align:center;padding:64px 0 72px}.lex-introduction .lex-kicker{margin:0 0 20px}.lex-description{max-width:50ch;margin:0 auto}
+.lex-gallery{width:min(1040px,calc(100% - 2 * var(--gutter)));margin-inline:auto;scroll-margin-top:100px}.lex-gallery-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:28px}.lex-gallery-heading h2{margin-bottom:0}.lex-gallery-heading>span{font-size:11px;color:var(--muted)}
+.lex-diptych{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lex-diptych figcaption{padding:16px 0;font-size:11px;color:var(--muted)}.lex-diptych figure:nth-child(2) figcaption{text-align:right}
+.lex-making{padding:76px 0 64px;margin-top:40px;background:linear-gradient(180deg,#fff 0%,#e3ebf0 20%,#e3ebf0 80%,#fff 100%)}.lex-making-heading{text-align:center;padding:0 var(--gutter) 36px}.lex-making-heading p:last-child{max-width:48ch;margin-inline:auto}
+.lex-process-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px 12px;width:min(860px,calc(100% - 2 * var(--gutter)));margin-inline:auto}.lex-process-grid figure:last-child{grid-column:1/-1;width:50%;justify-self:center;margin-top:12px}
+.lex-process-grid figcaption{display:flex;gap:18px;padding:16px 0;font-size:11px;color:var(--muted);line-height:1.6}.lex-process-grid figcaption span{font-size:10px;color:var(--forest)}
+.lex-project-end{width:min(1040px,calc(100% - 2 * var(--gutter)));margin:auto;padding:36px 0 56px;border-top:1px solid var(--line);display:flex;align-items:end;justify-content:space-between;gap:32px}.lex-project-end p{font-size:13px;margin:14px 0 0}.lex-project-end nav{display:flex;gap:32px;font-size:13px;color:var(--forest)}.lex-project-end a{padding-block:10px;border-bottom:1px solid var(--line)}.lex-project-end a:hover{border-color:var(--forest)}
+@media(max-width:767px){.lex-opening{padding-top:28px}.lex-project-heading h1{font-size:34px}.lex-project-heading p{font-size:11px}.lex-main-photo{max-width:340px}.lex-title-strip{grid-template-columns:1fr auto;gap:8px;padding:16px 0}.lex-title-strip>span:first-child{grid-column:1;grid-row:1;font-size:10px}.lex-cover-caption{grid-column:1;grid-row:2;text-align:left;font-size:10px}.lex-title-strip>a{grid-column:2;grid-row:1/3}.lex-introduction{padding:48px 0}.lex-editorial h2{font-size:28px}.lex-diptych{grid-template-columns:1fr;gap:24px}.lex-diptych figure:nth-child(2) figcaption{text-align:left}.lex-gallery-heading{margin-bottom:24px}.lex-making{padding:48px 0;margin-top:16px}.lex-making-heading{padding-bottom:24px}.lex-process-grid{grid-template-columns:1fr;gap:28px}.lex-process-grid figure:last-child{grid-column:auto;width:100%;margin-top:0}.lex-project-end{display:block;padding:28px 0 40px}.lex-project-end nav{margin-top:24px;justify-content:space-between;gap:16px;font-size:12px}}
+</style>

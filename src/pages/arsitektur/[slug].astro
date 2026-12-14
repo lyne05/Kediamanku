@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ServiceLanding from '../../components/ServiceLanding.astro';
+import {servicePages} from '../../data/services';
+export function getStaticPaths(){return Object.entries(servicePages).filter(([key,page])=>page.category==='arsitektur'&&key!=='arsitektur').map(([slug,page])=>({params:{slug},props:{page}}));}
+const {page}=Astro.props;
+---
+<BaseLayout photoHero title={page.label+' — Kediamanku'} description={page.description}><ServiceLanding page={page}/></BaseLayout>
